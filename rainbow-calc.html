@@ -1736,8 +1736,8 @@ function renderFlowYearTable(el,birthY,birthM,birthD,innate,isGreg,isLeap,h=null
   const phaseYear=birthdayPassedForPhase?todayY:todayY-1;
   const currentPhase=((phaseYear-birthY+1)%9+9)%9||9;
   const phaseNames=lang==='en'
-    ?['Set<br>Your<br>Goal','Plan<br>and<br>Try','Clear<br>the<br>Old','Root<br>the<br>Value','Stay<br>or<br>Pivot','Mend<br>and<br>Heal','Let<br>Karma<br>Reveal','Review<br>and<br>Settle','Rest<br>and<br>Still']
-    :['立定目標','佈局試探','清理舊習','格局抉擇','尋適守成','和解療癒','驗收因果','結算檢討','休息沈澱'];
+    ?['Set<br>Your<br>Goal','Plan<br>and<br>Try','Clear<br>the<br>Old','Grow<br>or<br>Wither','Heart<br>Sets<br>Sail','Mend<br>and<br>Heal','Reflect<br>and<br>Thank','Settle<br>and<br>Refit','Still<br>and<br>Evolve']
+    :['立定目標','佈局試探','清理舊習','格局抉擇','循心出航','修補療癒','回顧感恩','結算整備','沉澱蛻變'];
   const phaseCells=Array.from({length:9},(_,i)=>{
     const isActive=(i+1)===currentPhase;
     const bg=isActive?'background:#fdf0c8;':'background:#fff;';
