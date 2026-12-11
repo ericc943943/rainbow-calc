@@ -35,6 +35,8 @@ body{background:#f5f5f5;color:#1a1a1a;font-family:'M PLUS Rounded 1c',sans-serif
 .input-group input.invalid{border-color:#e74c3c;background:#fff5f5}
 .input-group input::placeholder{color:#ccc}
 .input-group.date,.input-group.time{flex:1}
+/* 生日輸入框固定高 40px（只限主畫面輸入區，不影響自訂國家彈窗裡的輸入框） */
+.input-area .input-group input{height:40px}
 .tabs{display:flex;border-bottom:1px solid #e8e8e8}
 .tab{flex:1;padding:12px 4px;font-size:13px;letter-spacing:.05em;text-align:center;color:#999;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s;white-space:pre-line;line-height:1.4}
 .tab-l1{position:relative;display:inline-block}
@@ -58,7 +60,7 @@ body{background:#f5f5f5;color:#1a1a1a;font-family:'M PLUS Rounded 1c',sans-serif
 .stage-path{color:#888}
 .stage-dest{color:#1a1a1a}
 .stage-lv{font-size:11px;color:#4a90d9;font-family:'MPLUS1Code',monospace}
-.innate-section{margin-top:32px;border-top:1px solid #e8e8e8;padding-top:20px;text-align:center}
+.innate-section{margin-top:24px;border-top:1px solid #e8e8e8;padding-top:20px;text-align:center}
 .section-title{font-size:14px;font-weight:500;letter-spacing:.1em;color:#1a1a1a;margin-bottom:12px}
 /* 以下為精簡重複 inline style 抽出的共用 class（2026/08新增，純視覺，不影響邏輯）*/
 .rec-divider{margin-top:12px;padding-top:12px;border-top:1px dashed #ddd}
@@ -93,7 +95,7 @@ body{background:#f5f5f5;color:#1a1a1a;font-family:'M PLUS Rounded 1c',sans-serif
 .inn{font-size:14px;color:#bbb;width:18px;text-align:center;font-family:'MPLUS1Code',monospace}
 .inn.has{color:#555}
 .inn.obs{color:#c0392b;font-weight:500}
-.phase-section{margin-top:32px;border-top:1px solid #e8e8e8;padding-top:20px;text-align:center}
+.phase-section{margin-top:24px;border-top:1px solid #e8e8e8;padding-top:18px;text-align:center}
 #phaseTitleText{margin-bottom:0}
 /* 位格兩側用跟九宮格相同的左右對半欄位（1fr 1fr、間距 12px），三角形頂點才會剛好對在九宮格 4／5／6／0 那條中線上 */
 .phase-wrap{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:0}
@@ -109,8 +111,8 @@ body{background:#f5f5f5;color:#1a1a1a;font-family:'M PLUS Rounded 1c',sans-serif
 .phase-edge{stroke:#ddd;stroke-width:1.4;fill:none}
 .phase-dot{fill:#999}
 .phase-dot.current{fill:#b8860b}
-.flow-block{margin-top:16px;border-top:1px solid #e8e8e8;padding-top:20px;text-align:center}
-.soul-section{margin-top:24px;border-top:1px solid #e8e8e8;padding-top:20px;padding-bottom:20px;text-align:center}
+.flow-block{margin-top:16px;border-top:1px solid #e8e8e8;padding-top:21px;text-align:center}
+.soul-section{margin-top:16px;border-top:1px solid #e8e8e8;padding-top:20px;padding-bottom:20px;text-align:center}
 .soul-country-row{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:0}
 .soul-country-row select{font-size:13px;padding:5px 8px;border:1px solid #ddd;border-radius:6px;font-family:inherit;background:#fff}
 .soul-country-row label{font-size:12px;color:#666}
@@ -246,7 +248,7 @@ body{background:#f5f5f5;color:#1a1a1a;font-family:'M PLUS Rounded 1c',sans-serif
 .nine-cell-shapes{position:absolute;left:4px;top:3px;display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,7px);gap:2px;pointer-events:none}
 .nine-cell-shapes svg{width:7px;height:7px;display:block;flex:none}
 /* 九宮格圖例：放在九宮格下方，跟著九宮格一起收合 */
-.nine-legend-inner{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:10px;font-size:11px;color:#1a1a1a;letter-spacing:.05em;font-family:'M PLUS Rounded 1c',sans-serif}
+.nine-legend-inner{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:10px;margin-bottom:8px;font-size:11px;color:#1a1a1a;letter-spacing:.05em;font-family:'M PLUS Rounded 1c',sans-serif}
 .nine-legend-item{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .nine-legend-item svg{width:9px;height:9px;display:block;flex:none}
 /* 紀錄面板 */
@@ -432,22 +434,26 @@ body{background:#f5f5f5;color:#1a1a1a;font-family:'M PLUS Rounded 1c',sans-serif
   .rhythm-seg .relnum-label,.rhythm-seg .relnum-sub{font-size:9px}
 }
 /* 工作密碼（英文名字計算，2026/12 新增） */
-.wc-section{margin-top:20px;border-top:1px solid #e8e8e8;padding-top:20px;padding-bottom:24px;text-align:center}
+.wc-section{margin-top:12px;border-top:1px solid #e8e8e8;padding-top:20px;padding-bottom:16px;text-align:center}
 .wc-inputs{display:flex;flex-direction:column;gap:10px}
+/* 姓名輸入區左右各內縮 20px，不跟上下格線同寬（只套最外層，別名清單本身也用 .wc-inputs，不能重複內縮） */
+#wcSection > .wc-inputs{padding:0 20px}
 .wc-row{display:flex;gap:10px}
 .wc-field{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
 .wc-field.wc-surname{flex:0 0 34%}
 .wc-field label{font-size:11px;color:#999;letter-spacing:.05em;text-align:center}
-.wc-field input{border:1px solid #ddd;border-radius:6px;padding:10px 4px;font-size:16px;font-family:'MPLUS1Code',monospace;color:#1a1a1a;outline:none;background:#fff;width:100%;text-align:center;text-transform:uppercase}
+/* 姓名輸入框高 32px；字體維持 16px（iOS Safari 小於 16px 會自動放大） */
+.wc-field input{border:1px solid #ddd;border-radius:6px;padding:0 4px;height:32px;font-size:16px;font-family:'MPLUS1Code',monospace;color:#1a1a1a;outline:none;background:#fff;width:100%;text-align:center;text-transform:uppercase}
 .wc-field input:focus{border-color:#666}
 .wc-field input::placeholder{color:#ccc;text-transform:none}
 .wc-alias-row{position:relative}
 .wc-del{-webkit-appearance:none;appearance:none;position:absolute;top:-6px;right:-6px;width:28px;height:28px;border:none;background:none;color:#aaa;font-size:16px;line-height:28px;padding:0;cursor:pointer;font-family:inherit;z-index:1}
 .wc-results{margin-top:12px;text-align:left}
 .wc-card{padding:14px 0;border-top:1px dashed #ddd}
-/* 最後一張卡片底部縮 2px：姓名密碼最後一行到流年分隔線＝40px，跟其他主要區塊一致（本區 padding-bottom 24px＋流年 margin-top 16px），跟位格→靈魂本質一致 */
+/* 最後一張卡片底部縮 2px：姓名密碼最後一行到流年分隔線＝32px，跟其他主要區塊一致（本區 padding-bottom 16px＋流年 margin-top 16px），跟位格→靈魂本質一致 */
 .wc-card:last-child{padding-bottom:0}
-#wcResults:empty{margin-top:0;height:0}
+/* 沒有結果時，區塊最後一行是「新增別名 +」：名字輸入框到流年實線＝40px（輸入框→按鈕 8＋按鈕 20＋按鈕→實線 12） */
+#wcResults:empty{margin-top:-20px;height:0}
 
 /* 數字大小沿用五大階段數主命數那一格（.stage-num.destiny） */
 .wc-main{text-align:center;margin:2px 0}
@@ -606,8 +612,8 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
         </div>
         <div class="flow-block" id="flowBlock">
           <div id="flowYearBlock"></div>
-          <div id="flowMonthBlock" style="margin-top:20px;padding-top:20px;border-top:1px solid #e8e8e8"></div>
-          <div id="flowDayBlock" style="margin-top:20px;padding-top:20px;border-top:1px solid #e8e8e8"></div>
+          <div id="flowMonthBlock" style="margin-top:20px;padding-top:21px;border-top:1px solid #e8e8e8"></div>
+          <div id="flowDayBlock" style="margin-top:20px;padding-top:21px;border-top:1px solid #e8e8e8"></div>
         </div>
       </div>
       <div class="panel" id="panel1"><div id="gregFlowTable"></div></div>
