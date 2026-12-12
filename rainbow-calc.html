@@ -355,8 +355,17 @@ body.lr-open .page > *:not(.header):not(.input-area):not(#errorMsg){display:none
   body.lr-open .lr-view{background:#fff;padding:0;min-height:0}
   body.lr-open .lr-controls,body.lr-open .page,body.lr-open #lrPreview,.lr-ed,.lr-ed-mask{display:none!important}
   body.lr-open .lr-pages{padding:0;gap:0;display:block}
-  /* 列印縮到 95%：Letter 直式可印高度 259.4mm、頁面 259mm 只差 0.4mm（Eric 實測破頁）；A4 橫式可印 190mm、頁面 190mm 完全沒有餘地。Safari 頁首頁尾或印表機邊界多吃一點就把頁尾擠到下一頁，所以直式橫式都縮 */
-  body.lr-open .lr-page{box-shadow:none;zoom:.95;break-after:page;page-break-after:always;break-inside:avoid;margin:0 auto}
+  body.lr-open .lr-page{box-shadow:none;zoom:1;break-after:page;page-break-after:always;break-inside:avoid;margin:0 auto}
+  /* 列印時頁面改矮（直式 246mm、橫式 180.5mm）、列高跟著縮：Letter 直式可印高度 259.4mm、頁面 259mm 只差 0.4mm，A4 橫式可印 190mm 跟頁面一樣，
+     Safari 或印表機邊界多吃一點，頁尾就被擠到下一頁（Eric 用 Mac Safari 實測破頁）。Safari 列印不吃 zoom，所以直接改高度 */
+  body.lr-open .lr-page.portrait{height:246mm}
+  body.lr-open .lr-page.landscape{height:180.5mm}
+  body.lr-open .lr-page.portrait .lr-table tbody tr{height:12.25mm}
+  body.lr-open .lr-page.landscape .lr-table tbody tr{height:17.1mm}
+  body.lr-open .lr-page.portrait.two .lr-table tbody tr{height:11.95mm}
+  body.lr-open .lr-page.landscape.two .lr-table tbody tr{height:16.7mm}
+  body.lr-open .lr-page.portrait.three .lr-table tbody tr{height:11.65mm}
+  body.lr-open .lr-page.landscape.three .lr-table tbody tr{height:16.2mm}
   body.lr-open .lr-page:last-child{break-after:auto;page-break-after:auto}
   body.lr-open .lr-table tr.main td,body.lr-open .lr-table tr.sub td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
@@ -637,6 +646,10 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
 </script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-YHXTPYK44G"></script>
 <script>
+  // 程式版本號：每次推 GitHub 都要改，格式 年月日v當天第幾版（例 20261212v2）。顯示在頁面最底部，用來確認手機／網頁 App 是否已載入新版
+  window.APP_VERSION='20261212v1';
+</script>
+<script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
@@ -794,6 +807,7 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
   <div style="text-align:center;padding:16px 20px 24px;font-family:'M PLUS Rounded 1c',sans-serif;font-size:11px;color:#bbb;letter-spacing:.05em">
     <span style="display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0">© 2026 Eric CH / <a id="footerStudio" href="https://www.therootshollow.com" target="_blank" style="color:inherit;text-decoration:none;">樹根樹洞</a>·　<a href="https://instagram.com/eric.hypnotist" target="_blank" style="color:#bbb;text-decoration:none;display:inline-flex;align-items:center;gap:4px"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg> @eric.hypnotist</a></span><br>
     <a href="https://www.therootshollow.com" target="_blank" style="color:#bbb;text-decoration:none">www.therootshollow.com</a>
+    <div id="appVersion" style="margin-top:6px;font-size:10px;color:#ccc">版本 20261212v1</div>
   </div>
 </div>
 <div class="records-overlay" id="recordsOverlay" onclick="if(event.target===this)closeRecordsPanel()">
@@ -904,7 +918,7 @@ const T={
     greg:'陽曆', lun:'陰曆', leap:'閏',
     flowYear:'流年', flowMonth:'流月', flowDay:'流日',
     flowTableSuffix:'九年能量波動表',
-    coffee:'☕ 請我喝杯咖啡', coffeeUrl:'https://buy.stripe.com/7sY8wQe1NdhXbkV98G8Vi01', studio:'樹根樹洞',
+    appVersion:'版本', coffee:'☕ 請我喝杯咖啡', coffeeUrl:'https://buy.stripe.com/7sY8wQe1NdhXbkV98G8Vi01', studio:'樹根樹洞',
     langBtn:'EN',
     g4:'四次元', g5:'五次元', g6:'六次元以上',
     hideBd:'隱藏生日', showBd:'顯示生日',
@@ -970,7 +984,7 @@ const T={
     greg:'Solar', lun:'Lunar', leap:'Leap',
     flowYear:'Yearly\nTransit', flowMonth:'Monthly\nTransit', flowDay:'Daily\nTransit',
     flowTableSuffix:'9-Year Energy Rhythm',
-    coffee:'🧋 Buy Me a Bubble Tea', coffeeUrl:'https://buy.stripe.com/7sY8wQe1NdhXbkV98G8Vi01', studio:'The Roots Hollow',
+    appVersion:'Version', coffee:'🧋 Buy Me a Bubble Tea', coffeeUrl:'https://buy.stripe.com/7sY8wQe1NdhXbkV98G8Vi01', studio:'The Roots Hollow',
     langBtn:'中文',
     g4:'4D', g5:'5D', g6:'6D+',
     hideBd:'Hide Birthday', showBd:'Show Birthday',
@@ -1101,6 +1115,7 @@ function applyLang(){
     const isCollapsed=wraps[0]&&wraps[0].classList.contains('collapsed');
     nineGridToggleBtn.textContent=isCollapsed?(lang==='en'?'Expand ▼':'展開 ▼'):(lang==='en'?'Collapse ▲':'收合 ▲');
   }
+  document.getElementById('appVersion').textContent=t('appVersion')+' '+window.APP_VERSION;
   document.getElementById('coffeeBtn').textContent=t('coffee');
   document.getElementById('coffeeBtn').href=t('coffeeUrl');
   document.getElementById('footerStudio').textContent=t('studio');
