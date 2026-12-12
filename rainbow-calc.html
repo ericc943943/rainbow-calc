@@ -256,6 +256,47 @@ body.lr-open .page > *:not(.header):not(.input-area):not(#errorMsg){display:none
 .lr-seg button.on{background:#fdf0c8;color:#b8860b;font-weight:500}
 .lr-print{flex:1.3;min-width:0;height:38px;white-space:nowrap;border:1px solid #1a1a1a;border-radius:8px;background:#1a1a1a;color:#fff;font-size:13px;letter-spacing:.05em;padding:0 8px;font-family:'M PLUS Rounded 1c',sans-serif;cursor:pointer}
 .lr-hint{font-size:11px;color:#aaa;text-align:center;margin-top:8px}
+/* 生命回顧表：填寫內容 */
+.lr-clear[hidden],.lr-ed-once[hidden],.lr-draft[hidden],.lr-tap[hidden],.lr-clear-cf[hidden]{display:none}
+.lr-draft{font-size:11px;color:#b8860b;text-align:center;margin-top:6px}
+.lr-draft a{color:#b8860b;font-weight:500;text-decoration:underline;cursor:pointer}
+.lr-clear{display:block;margin:6px auto 0;font:inherit;font-size:11px;color:#c0392b;background:none;border:none;text-decoration:underline;cursor:pointer;font-family:'M PLUS Rounded 1c',sans-serif}
+.lr-tap{font-size:11px;color:#999;text-align:center;margin-top:6px}
+/* 清除確認：在原本按鈕位置變成一行文字確認（不用 confirm()，嵌入式預覽會擋掉） */
+.lr-clear-cf{display:flex;justify-content:center;align-items:baseline;gap:10px;margin-top:6px;font-size:11px;line-height:inherit;color:#c0392b;font-family:'M PLUS Rounded 1c',sans-serif}
+.lr-clear-cf-btns{display:flex;gap:10px}
+.lr-clear-cf-btns button{background:none;border:none;padding:0;font:inherit;font-size:11px;color:#888;text-decoration:underline;cursor:pointer}
+.lr-clear-cf-btns button.yes{color:#c0392b;font-weight:500}
+#lrPreview canvas{cursor:pointer}
+.lr-ed-mask{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:900}
+.lr-ed-mask.on{opacity:1;pointer-events:auto}
+.lr-ed{position:fixed;left:0;right:0;bottom:0;max-width:480px;margin:0 auto;background:#fff;border-radius:16px 16px 0 0;padding:14px 20px calc(14px + env(safe-area-inset-bottom,0px));transform:translateY(105%);transition:transform .25s ease;max-height:92vh;overflow:auto;z-index:901;font-family:'M PLUS Rounded 1c',sans-serif;visibility:hidden}
+.lr-ed.on{transform:none;visibility:visible}
+.lr-ed-top{display:flex;align-items:center;justify-content:space-between}
+.lr-ed-yr{font-size:20px;font-weight:500;font-family:'M PLUS 1 Code',monospace}
+.lr-ed-yr small{font-size:13px;color:#999;font-weight:400;margin-left:6px;font-family:'M PLUS Rounded 1c',sans-serif}
+.lr-ed-x{border:none;background:none;font-size:26px;color:#999;line-height:1;cursor:pointer;padding:0 4px}
+.lr-ed-ref{display:flex;gap:4px 14px;margin:6px 0 4px;font-size:12px;color:#999;flex-wrap:wrap;font-family:'M PLUS 1 Code',monospace}
+.lr-ed-ref b{color:#1a1a1a;font-weight:500}
+.lr-ed-ref .lr-tag{font-size:8px}
+.lr-ed-ref em{font-style:normal;font-family:'M PLUS Rounded 1c',sans-serif}
+.lr-ed-once{font-size:11px;color:#8a6d1a;background:#fdf6e0;border-radius:8px;padding:7px 8px 7px 10px;margin-top:8px;display:flex;gap:6px;align-items:center;justify-content:space-between}
+.lr-ed-once button{border:none;background:none;color:#b8860b;font:inherit;font-size:11px;font-weight:500;white-space:nowrap;cursor:pointer}
+.lr-ed-f{margin-top:10px}
+.lr-ed-f label{display:flex;justify-content:space-between;font-size:12px;color:#888;margin-bottom:4px}
+.lr-ed-f label i{font-style:normal;color:#bbb}
+.lr-ed-f textarea{width:100%;font:inherit;font-size:16px;line-height:1.45;border:1px solid #ddd;border-radius:8px;padding:8px 10px;resize:none;height:66px;color:#1a1a1a;outline:none;-webkit-appearance:none}
+.lr-ed-f textarea:focus{border-color:#b8860b}
+.lr-ed-nav{display:flex;gap:8px;margin-top:14px}
+.lr-ed-nav button{flex:1;font:inherit;font-size:14px;padding:10px;border-radius:8px;border:1px solid #ddd;background:#fff;color:#666;cursor:pointer}
+.lr-ed-nav button.done{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+.lr-ed-nav button:disabled{opacity:.35}
+.lr-ed-st{font-size:11px;color:#aaa;text-align:center;margin-top:10px}
+/* 「✓ 已暫存」放第二排置中；用 opacity 切換，高度固定不跳動 */
+.lr-ed-st .ok{display:block;color:#4a9a4a;margin-top:2px;opacity:0;transition:opacity .2s}
+.lr-ed-st .ok.on{opacity:1}
+.lr-note{font-size:7pt;line-height:1.3;text-align:left;padding:.8mm 1mm;white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere;line-break:strict;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:#333;font-family:'M PLUS Rounded 1c',sans-serif}
+.lr-page.landscape .lr-note{-webkit-line-clamp:5}
 .lr-pages{padding:16px 0;display:flex;flex-direction:column;align-items:center;gap:16px}
 /* 螢幕上的預覽用 Canvas 畫（跟 PDF 同一套），手機縮小時細格線才不會消失；列印仍用下方 HTML 頁面 */
 #lrPreview canvas{display:block;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.12)}
@@ -277,7 +318,7 @@ body.lr-open .page > *:not(.header):not(.input-area):not(#errorMsg){display:none
 .lr-table th{font-size:7.5pt;font-weight:500;color:#666;height:7mm;border-bottom:.3mm solid #999;padding:0 .5mm;letter-spacing:.03em;white-space:nowrap;overflow:hidden}
 .lr-table td{border-bottom:.2mm solid #bbb;text-align:center;vertical-align:middle;padding:0;font-size:9pt}
 .lr-table td+td,.lr-table th+th{border-left:.2mm solid #ddd}
-.lr-table td.lr-ev{border-left:.2mm solid #bbb}
+.lr-table td.lr-ev{border-left:.2mm solid #bbb;vertical-align:top}
 .lr-page.portrait .lr-table tbody tr{height:13mm}
 .lr-page.landscape .lr-table tbody tr{height:18.2mm}
 .lr-page.portrait.two .lr-table tbody tr{height:12.7mm}
@@ -308,7 +349,7 @@ body.lr-open .page > *:not(.header):not(.input-area):not(#errorMsg){display:none
 @media print{
   body.lr-open{background:#fff;padding:0}
   body.lr-open .lr-view{background:#fff;padding:0;min-height:0}
-  body.lr-open .lr-controls,body.lr-open .page,body.lr-open #lrPreview{display:none!important}
+  body.lr-open .lr-controls,body.lr-open .page,body.lr-open #lrPreview,.lr-ed,.lr-ed-mask{display:none!important}
   body.lr-open .lr-pages{padding:0;gap:0;display:block}
   body.lr-open .lr-page{box-shadow:none;zoom:1;break-after:page;page-break-after:always;margin:0}
   body.lr-open .lr-page:last-child{break-after:auto;page-break-after:auto}
@@ -395,6 +436,18 @@ body.lr-open .page > *:not(.header):not(.input-area):not(#errorMsg){display:none
 .rec-item-actions{display:flex;gap:8px;margin-top:8px;justify-content:center}
 .rec-item-actions button{padding:4px 14px;border:1px solid #ddd;border-radius:14px;background:#fff;font-size:12px;font-family:inherit;color:#666;cursor:pointer}
 .rec-item-actions .rec-del{color:#c0392b;border-color:#f0d5d0}
+.rec-item-actions{align-items:center}
+.rec-item-actions button,.rec-item-actions .rec-lr-cf{white-space:nowrap}
+.rec-item-actions .rec-lr-open{color:#b8860b;border-color:#e8d49a}
+.rec-item-actions .rec-del-yes{background:#c0392b;color:#fff;border-color:#c0392b}
+.rec-item-actions .rec-lr-cf{font-size:12px;color:#c0392b}
+.rec-item-name{min-height:22px;display:flex;justify-content:center;align-items:baseline;gap:4px;min-width:0}
+.rec-item-name .rec-nm,.rec-item-name .rec-lrt{cursor:pointer;padding-bottom:1px;border-bottom:2px solid transparent;transition:color .15s,border-color .15s}
+.rec-item-name .rec-nm{color:#aaa;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec-item-name .rec-nm.on{color:#1a1a1a}
+.rec-item-name .rec-lrt{color:#d4bf87;white-space:nowrap}
+.rec-item-name .rec-lrt.on{color:#b8860b;border-bottom-color:#b8860b}
+.rec-item-name .rec-sep{color:#ccc}
 .rec-item-confirm{margin-top:6px;text-align:center;font-size:12px}
 .rec-empty{color:#bbb;font-size:13px;text-align:center;padding:16px 0}
 /* 合盤 */
@@ -870,7 +923,11 @@ const T={
     pairShot:'合盤',
     bd3Divider:'— 第三組生日 —',
     lrOpen:'產生生命回顧表 ›', lrBack:'關閉', lrTitle:'生命回顧表', lrSub:'彩虹數字學', lrName:'名字', lrYear:'回顧年度',
-    lrPortrait:'直式', lrLandscape:'橫式', lrPrint:'列印 ／ 存成 PDF', lrHint:'直式一頁 18 年、橫式一頁 9 年；也可用瀏覽器列印', lrHintApp:'直式一頁 18 年、橫式一頁 9 年',
+    lrPortrait:'直式', lrLandscape:'橫式', lrPrint:'列印 ／ 另存 PDF', lrHint:'直式一頁 18 年、橫式一頁 9 年；也可用瀏覽器列印', lrHintApp:'直式一頁 18 年、橫式一頁 9 年',
+    lrTapTip:'點表格任一列可以輸入內容，也可以列印空白表格自行填寫。', lrEdPrev:'‹ 上一年', lrEdNext:'下一年 ›', lrEdDone:'完成', lrEdClose:'關閉',
+    lrEdDraft:'會自動暫存在這台裝置 · 存成紀錄可長期保存', lrEdRec:'會自動儲存到紀錄', lrEdOkDraft:'✓ 已暫存', lrEdOkRec:'✓ 已儲存',
+    lrEdOnce:'填寫內容只會存在這台裝置，換手機或瀏覽器就看不到了。', lrEdOnceOk:'知道了',
+    lrDraftTip:'有尚未儲存成紀錄的填寫內容', lrDraftSave:'儲存紀錄', lrClear:'清除填寫內容', lrClearConfirm:'確定清除所有填寫內容？無法復原', recLrBadge:'回顧表', lrClearYes:'清除', recLrClearConfirm:'確定清除回顧表內容？', recLrOpen:'開啟',
     lrColYear:'西元', lrColAge:'歲次', lrColPlus:'流年(+)', lrColMinus:'流年(−)', lrColPhase:'位格',
     lrEv1:'工作／學業', lrEv2:'感情／家庭', lrEv3:'靈修／志業', lrNow:'當下', lrMain:'主線（每 18 年）', lrSubLine:'副線（中間隔 9 年）',
     lrSolar:'陽曆', lrLunar:'陰曆', lrTagLeap:'閏', lrTag2:'二', lrTag3:'三',
@@ -933,6 +990,10 @@ const T={
     bd3Divider:'— Third Birthday —',
     lrOpen:'Generate Life Review ›', lrBack:'Close', lrTitle:'Life Review', lrSub:'Rainbow Numerology', lrName:'Name', lrYear:'Review Year',
     lrPortrait:'Portrait', lrLandscape:'Landscape', lrPrint:'Print / PDF', lrHint:'Portrait: 18 yrs/page · Landscape: 9 yrs/page · or use browser print', lrHintApp:'Portrait: 18 yrs per page · Landscape: 9 yrs per page',
+    lrTapTip:'Tap a row to add notes, or print it blank to fill in by hand.', lrEdPrev:'‹ Prev year', lrEdNext:'Next year ›', lrEdDone:'Done', lrEdClose:'Close',
+    lrEdDraft:'Auto-saved on this device · Save to Records to keep it', lrEdRec:'Auto-saved to Records', lrEdOkDraft:'✓ Saved', lrEdOkRec:'✓ Saved',
+    lrEdOnce:"Notes are stored only on this device — they won't show on another phone or browser.", lrEdOnceOk:'Got it',
+    lrDraftTip:'Notes not yet saved to Records', lrDraftSave:'Save to Records', lrClear:'Clear notes', lrClearConfirm:"Clear all notes? Can't be undone", recLrBadge:'Review', lrClearYes:'Clear', recLrClearConfirm:'Clear review notes?', recLrOpen:'Open',
     lrColYear:'Year', lrColAge:'Age', lrColPlus:'Yearly (+)', lrColMinus:'Yearly (−)', lrColPhase:'Phase',
     lrEv1:'Work / Study', lrEv2:'Love / Family', lrEv3:'Spiritual / Calling', lrNow:'Now', lrMain:'Main line (every 18 yrs)', lrSubLine:'Sub line',
     lrSolar:'Solar', lrLunar:'Lunar', lrTagLeap:'L', lrTag2:'2', lrTag3:'3',
@@ -2567,9 +2628,15 @@ function saveRecord(){
   };
   const wc=currentWorkCodeParams();
   if(wc) record.workCode=wc;
+  // 生命回顧表填寫內容：把暫存（或目前連結紀錄裡的內容）併進新紀錄，之後自動存到這筆
+  const lrNotes=_lrNotesGet();
+  if(Object.keys(lrNotes).length) record.lrNotes=lrNotes;
   const list=getRecords();
   list.unshift(record);
   saveRecordsList(list);
+  _lrDraftRemove();
+  _lrRecId=record.id;
+  if(document.body.classList.contains('lr-open')) _lrUpdNoteTips();
   document.getElementById('recNameInput').value='';
   setRecMsg(t('recSaved'),'ok');
   renderRecordList();
@@ -2631,6 +2698,7 @@ function loadRecord(id){
     document.getElementById('btnBd2Toggle').textContent=t('bd2HintOpen');
   }
   _pairSel=[]; // 載入紀錄等於切換到新生日，清空合盤勾選
+  _lrRecId=id; // 生命回顧表的填寫內容之後自動存進這筆紀錄
   loadWorkCode(r.workCode||null); // 沒存名字的紀錄會清空工作密碼欄位，避免殘留上一位的名字
   // 生命回顧表的名字欄帶入紀錄姓名（未命名的紀錄留空）
   { const ln=document.getElementById('lrName'); if(ln) ln.value=(r.name&&r.name!==t('recUnnamed'))?r.name:''; }
@@ -2649,10 +2717,45 @@ function askDeleteRecord(id){
     </div>
   </div>`;
 }
+// 紀錄面板：有填寫內容的紀錄，標題顯示「名字·回顧表」，兩者各自可點；點哪個就高亮哪個，下方換成它的選單
+//   名字 → 載入／刪除（整筆紀錄）　回顧表 → 開啟／清除（只清填寫內容，紀錄保留）
+function recActionsHtml(id){
+  return`<button onclick="loadRecord(${id})">${t('recLoadBtn')}</button><button class="rec-del" onclick="askDeleteRecord(${id})">${t('recDeleteBtn')}</button>`;
+}
+function recTab(id,tab){
+  const el=document.getElementById('rec-actions-'+id),nm=document.getElementById('rec-name-'+id);
+  if(!el||!nm) return;
+  const a=nm.querySelector('.rec-nm'),b=nm.querySelector('.rec-lrt');
+  if(tab==='lr'&&b&&b.classList.contains('on')&&!document.querySelector('#rec-actions-'+id+' .rec-lr-cf')) tab='rec'; // 再點一次回顧表 → 切回名字
+  if(a) a.classList.toggle('on',tab==='rec');
+  if(b) b.classList.toggle('on',tab==='lr');
+  const cf=document.getElementById('rec-confirm-'+id);if(cf) cf.innerHTML='';
+  el.innerHTML=tab==='lr'
+    ?`<button class="rec-lr-open" onclick="openRecLifeReview(${id})">${t('recLrOpen')}</button><button class="rec-del" onclick="askClearRecNotes(${id})">${t('lrClearYes')}</button>`
+    :recActionsHtml(id);
+}
+function openRecLifeReview(id){
+  loadRecord(id);
+  if(!document.body.classList.contains('lr-open')) openLifeReview(); else renderLifeReview();
+}
+function askClearRecNotes(id){
+  const el=document.getElementById('rec-actions-'+id);
+  if(!el) return;
+  el.innerHTML=`<span class="rec-lr-cf">${t('recLrClearConfirm')}</span><button class="rec-del-yes" onclick="clearRecNotes(${id})">${t('lrClearYes')}</button><button onclick="recTab(${id},'lr')">${t('recDeleteNo')}</button>`;
+}
+function clearRecNotes(id){
+  const list=getRecords(),r=list.find(x=>x.id===id);
+  if(!r) return;
+  delete r.lrNotes;
+  saveRecordsList(list);
+  renderRecordList();
+  if(id===_lrRecId&&document.body.classList.contains('lr-open')) renderLifeReview();
+}
 function deleteRecord(id){
   const list=getRecords().filter(x=>x.id!==id);
   saveRecordsList(list);
   renderRecordList();
+  if(id===_lrRecId){_lrRecId=null;if(document.body.classList.contains('lr-open')) renderLifeReview();}
 }
 function toggleRecordPin(id){
   const list=getRecords();
@@ -2682,15 +2785,14 @@ function recordItemHtml(r){
       <div class="rec-item-head">
         <button class="rec-toggle-btn rec-detail-toggle-dummy" id="rec-detail-dummy-${r.id}" disabled>${t('recExpand')}</button>
         <div class="rec-check-wrap"><input type="checkbox" class="rec-check" id="rec-check-${r.id}" onchange="togglePairSel(${r.id},this)"${checkedAttr}></div>
-        <div class="rec-item-name">${escapeHtmlRec(r.name)}</div>
+        <div class="rec-item-name" id="rec-name-${r.id}">${r.lrNotes&&Object.keys(r.lrNotes).length
+          ?`<span class="rec-nm on" onclick="recTab(${r.id},'rec')">${escapeHtmlRec(r.name)}</span><span class="rec-sep">·</span><span class="rec-lrt" onclick="recTab(${r.id},'lr')">${t('recLrBadge')}</span>`
+          :escapeHtmlRec(r.name)}</div>
         <button class="rec-toggle-btn rec-detail-toggle" id="rec-detail-btn-${r.id}" onclick="toggleRecordDetail(${r.id})">${t('recExpand')}</button>
         <div class="rec-check-wrap" style="visibility:hidden"><input type="checkbox" class="rec-check" tabindex="-1"></div>
       </div>
       <div class="rec-detail-wrap collapsed" id="rec-detail-${r.id}">${recordCard(r)}</div>
-      <div class="rec-item-actions">
-        <button onclick="loadRecord(${r.id})">${t('recLoadBtn')}</button>
-        <button class="rec-del" onclick="askDeleteRecord(${r.id})">${t('recDeleteBtn')}</button>
-      </div>
+      <div class="rec-item-actions" id="rec-actions-${r.id}">${recActionsHtml(r.id)}</div>
       <div class="rec-item-confirm" id="rec-confirm-${r.id}"></div>
     </div>`;
 }
@@ -3516,6 +3618,7 @@ function openLifeReview(){
 }
 function _lrHide(){
   if(!document.body.classList.contains('lr-open')) return;
+  if(_lrEdY!==null) lrEdClose(true);
   document.body.classList.remove('lr-open');
   document.getElementById('lrView').classList.add('hidden');
   document.getElementById('lrPageRule').textContent='';
@@ -3543,6 +3646,9 @@ function applyLifeReviewLang(){
   const set=(id,key)=>{const el=document.getElementById(id);if(el) el.textContent=t(key);};
   document.getElementById('lrBackBtn').setAttribute('aria-label',t('lrBack'));set('lrHeadTitle','lrTitle');set('lrNameLabel','lrName');set('lrYearLabel','lrYear');
   set('lrSegP','lrPortrait');set('lrSegL','lrLandscape');set('lrPrintBtn','lrPrint');set('lrHint',_lrNeedsPdf()?'lrHintApp':'lrHint'); // 主畫面 App／App 版沒有瀏覽器列印，不提
+  set('lrTapTip','lrTapTip');set('lrDraftTxt','lrDraftTip');set('lrDraftSave','lrDraftSave');set('lrClearBtn','lrClear');
+  set('lrEdLW','lrEv1');set('lrEdLL','lrEv2');set('lrEdLS','lrEv3');set('lrEdPrev','lrEdPrev');set('lrEdNext','lrEdNext');set('lrEdDone','lrEdDone');
+  set('lrEdOnceTxt','lrEdOnce');set('lrEdOnceOk','lrEdOnceOk');document.getElementById('lrEdX').setAttribute('aria-label',t('lrEdClose'));
 }
 function renderLifeReview(){
   // 內容變了，之前產生的 PDF 作廢
@@ -3555,7 +3661,7 @@ function renderLifeReview(){
   const iy=+document.getElementById('inputYear').value,im=+document.getElementById('inputMonth').value,idd=+document.getElementById('inputDay').value;
   const ok=sets.length&&sets[0].sy===iy&&sets[0].sm===im&&sets[0].sd===idd;
   const pb=document.getElementById('lrPrintBtn');
-  if(!ok){_lrLast=null;pagesEl.innerHTML='';document.getElementById('lrPreview').innerHTML=`<p class="lr-empty">${t('lrNeedBd')}</p>`;pb.disabled=true;pb.style.opacity='.4';return;}
+  if(!ok){_lrLast=null;pagesEl.innerHTML='';document.getElementById('lrPreview').innerHTML=`<p class="lr-empty">${t('lrNeedBd')}</p>`;pb.disabled=true;pb.style.opacity='.4';_lrUpdNoteTips();return;}
   if(!_lrPdfFile){pb.disabled=false;pb.style.opacity='';}
   const main=sets[0];
   const by=main.sy;
@@ -3566,10 +3672,11 @@ function renderLifeReview(){
   const minEnd=ry+9;
   const endY=by+Math.ceil((minEnd-by+1)/18)*18-1;
   const rows=[];
+  const notes=_lrNotesGet();
   for(let y=by;y<=endY;y++){
     const age=y-by+1;
     const mod=(((ry-y)%18)+18)%18;
-    rows.push({y,age,phase:(age-1)%9+1,now:y===ry,line:mod===0?'main':(mod===9?'sub':''),
+    rows.push({y,age,phase:(age-1)%9+1,now:y===ry,note:notes[y]||null,line:mod===0?'main':(mod===9?'sub':''),
       plus:sets.map(st=>({v:_lrChain(_lrDS(st.sy+age-1)+_lrDS(p2(st.sm)+p2(st.sd))),tag:st.tag})),
       minus:sets.map(st=>({v:_lrChain(_lrDS(st.ly+age-1)+_lrDS(p2(st.lm)+p2(st.ld))),tag:st.tag}))});
   }
@@ -3603,7 +3710,7 @@ function renderLifeReview(){
   pagesEl.innerHTML=pages.map((pr,pi)=>{
     const body=pr.map((r,ri)=>{
       const cls=[r.line,(ri>0&&r.phase===1)?'lr-cycle':''].filter(Boolean).join(' ');
-      return`<tr class="${cls}"><td class="lr-yr lr-num">${r.y}${r.now?`<span class="lr-now">${t('lrNow')}</span>`:''}</td><td class="lr-age lr-num">${r.age}</td><td class="lr-fl lr-num">${cell(r.plus)}</td><td class="lr-fl lr-num">${cell(r.minus)}</td><td class="lr-ph lr-num">${r.phase}</td><td class="lr-ev"></td><td class="lr-ev"></td><td class="lr-ev"></td></tr>`;
+      return`<tr class="${cls}"><td class="lr-yr lr-num">${r.y}${r.now?`<span class="lr-now">${t('lrNow')}</span>`:''}</td><td class="lr-age lr-num">${r.age}</td><td class="lr-fl lr-num">${cell(r.plus)}</td><td class="lr-fl lr-num">${cell(r.minus)}</td><td class="lr-ph lr-num">${r.phase}</td>${['w','l','s'].map(k=>`<td class="lr-ev">${r.note&&r.note[k]?`<div class="lr-note">${_lrEsc(r.note[k])}</div>`:''}</td>`).join('')}</tr>`;
     }).join('');
     return`<div class="lr-page ${_lrLayout}${multi}">
       <div class="lr-ph-head"><div class="lr-ph-title">${t('lrTitle')}<small>${t('lrSub')}</small></div>
@@ -3617,6 +3724,7 @@ function renderLifeReview(){
   document.getElementById('lrPageRule').textContent=`@page{size:${_lrLayout};margin:10mm}`;
   _lrFitZoom();
   _lrDrawPreview();
+  _lrUpdNoteTips();
 }
 let _lrFontsReady=false;
 function _lrDrawPreview(){
@@ -3628,7 +3736,16 @@ function _lrDrawPreview(){
   const dpr=Math.min(window.devicePixelRatio||1,3);
   const K=cssW*dpr/PW;
   box.innerHTML='';
-  pages.forEach((pr,i)=>{const cv=_lrDrawPage(pr,meta,i,pages.length,K);cv.style.width=cssW+'px';box.appendChild(cv);});
+  pages.forEach((pr,i)=>{
+    const cv=_lrDrawPage(pr,meta,i,pages.length,K);cv.style.width=cssW+'px';box.appendChild(cv);
+    // 點某一列 → 開啟那一年的填寫框（依點擊高度換算列）
+    cv.addEventListener('click',e=>{
+      const geo=cv._lrGeo,rc=cv.getBoundingClientRect();
+      const mm=(e.clientY-rc.top)/rc.height*geo.PH;
+      const ri=Math.floor((mm-geo.top)/geo.rowH);
+      if(ri>=0&&ri<geo.ys.length) lrEdOpen(geo.ys[ri]);
+    });
+  });
   // 網頁字型第一次載入完成後重畫一次
   if(!_lrFontsReady){_lrFontsReady=true;_lrLoadFonts().then(()=>{if(document.body.classList.contains('lr-open')) _lrDrawPreview();});}
 }
@@ -3721,7 +3838,27 @@ function _lrDrawPage(pr,meta,pi,total,K){
       });
     });
     runs([{t:String(r.phase),pt:9.5,fam:_LR_FM,w:500,c:'#1a1a1a'}],(xs[4]+xs[5])/2,cy+9.5*_LR_PT*0.36,'center');
+    // 填寫內容：靠左上、自動換行；放不下先縮字（7→6.5→6pt），還放不下就截斷加「…」
+    if(r.note) ['w','l','s'].forEach((k,ci)=>{
+      const txt=r.note[k];if(!txt) return;
+      const pad=1,maxW=evW-pad*2,availH=rowH-pad*2;
+      let pt=7,lines,lh,maxL;
+      for(pt of [7,6.5,6]){
+        font(pt,_LR_FR,400);lh=pt*_LR_PT*1.3;maxL=Math.max(1,Math.floor(availH/lh));
+        lines=_lrWrap(g,txt,maxW);
+        if(lines.length<=maxL) break;
+      }
+      if(lines.length>maxL){
+        lines=lines.slice(0,maxL);
+        let last=lines[maxL-1];
+        while(last&&g.measureText(last+'…').width>maxW) last=last.slice(0,-1);
+        lines[maxL-1]=last+'…';
+      }
+      g.fillStyle='#333';
+      lines.forEach((ln,li)=>g.fillText(ln,xs[5+ci]+pad,y+pad+pt*_LR_PT*0.95+li*lh));
+    });
   });
+  cv._lrGeo={top,rowH,PH,ys:pr.map(r=>r.y)};
   // ── 格線 ──
   line(0,top,PW,top,0.3,'#999');
   for(let ri=1;ri<pr.length;ri++){
@@ -3830,6 +3967,156 @@ async function _lrSharePdf(file,auto){
   _lrPdfFile=null;_lrSetPrintBtn('lrPrint',false);
 }
 
+// ══════════════════════════════════
+// 生命回顧表：右邊三欄填寫內容
+// 存放：從紀錄載入（或剛存成紀錄）→ 存在該筆紀錄的 lrNotes；否則 → 本機暫存 lrNotesDraft:主生日年月日
+// 資料格式：{西元年:{w:工作/學業,l:感情/家庭,s:靈修/志業}}，只存有內容的格子
+// ══════════════════════════════════
+let _lrRecId=null, _lrEdY=null, _lrEdTimer=null, _lrEdComposing=false;
+const _LR_NOTE_KEYS=['w','l','s'], _LR_ED_IDS={w:'lrEdW',l:'lrEdL',s:'lrEdS'}, _LR_ED_CNT={w:'lrEdCW',l:'lrEdCL',s:'lrEdCS'};
+function _lrBdKey(){const p=currentBirthdayParams();return p?`${p.year}-${p2(p.month)}-${p2(p.day)}`:null;}
+function _lrLinkedRec(list){
+  if(!_lrRecId) return null;
+  const r=(list||getRecords()).find(x=>x.id===_lrRecId);
+  const p=currentBirthdayParams();
+  // 生日改掉就不再算同一筆（只比對主生日年月日，與暫存識別一致）
+  if(!r||!p||+r.year!==p.year||+r.month!==p.month||+r.day!==p.day) return null;
+  return r;
+}
+function _lrNotesGet(){
+  const r=_lrLinkedRec();
+  if(r) return r.lrNotes?JSON.parse(JSON.stringify(r.lrNotes)):{};
+  const k=_lrBdKey();if(!k) return {};
+  try{return JSON.parse(localStorage.getItem('lrNotesDraft:'+k))||{};}catch(e){return {};}
+}
+function _lrNotesPut(notes){
+  const has=Object.keys(notes).length>0;
+  const list=getRecords(),r=_lrLinkedRec(list);
+  if(r){
+    if(has) r.lrNotes=notes; else delete r.lrNotes;
+    saveRecordsList(list);
+    return;
+  }
+  const k=_lrBdKey();if(!k) return;
+  try{ has?localStorage.setItem('lrNotesDraft:'+k,JSON.stringify(notes)):localStorage.removeItem('lrNotesDraft:'+k); }catch(e){}
+}
+function _lrDraftRemove(){const k=_lrBdKey();if(k){try{localStorage.removeItem('lrNotesDraft:'+k);}catch(e){}}}
+function _lrUpdNoteTips(){
+  const has=Object.keys(_lrNotesGet()).length>0, linked=!!_lrLinkedRec();
+  document.getElementById('lrDraftTip').hidden=!(has&&!linked);
+  const cf=document.getElementById('lrClearCf');if(!has) cf.hidden=true;
+  if(linked) cf.hidden=true;
+  document.getElementById('lrClearBtn').hidden=!has||linked||!cf.hidden; // 已存成紀錄的，改到紀錄面板點「回顧表 ✎」清除
+  document.getElementById('lrTapTip').hidden=!_lrLast;
+}
+function lrClearAsk(){
+  document.getElementById('lrClearCfTxt').textContent=t('lrClearConfirm');
+  document.getElementById('lrClearYes').textContent=t('lrClearYes');
+  document.getElementById('lrClearNo').textContent=t('recDeleteNo');
+  document.getElementById('lrClearBtn').hidden=true;
+  document.getElementById('lrClearCf').hidden=false;
+}
+function lrClearCancel(){document.getElementById('lrClearCf').hidden=true;_lrUpdNoteTips();}
+function lrClearNotes(){
+  document.getElementById('lrClearCf').hidden=true;
+  _lrNotesPut({});
+  renderLifeReview();
+}
+// 文字換行：英數字整個單字一起換行，其他（中文等）逐字換行；保留使用者自己按的換行
+function _lrWrap(g,text,maxW){
+  const out=[];
+  String(text).split('\n').forEach(para=>{
+    const tokens=para.match(/[A-Za-z0-9'’\-]+|\s+|./gu)||[''];
+    let line='';
+    tokens.forEach(tk=>{
+      // 標點不放行首：句讀符號超出一點也留在上一行
+      if(g.measureText(line+tk).width<=maxW||!line||/^[，。、；：！？）」』〉》,.;:!?)\]…]$/.test(tk)){
+        if(!line&&/^\s+$/.test(tk)) return;
+        const fresh=!line;
+        line+=tk;
+        // 單一個超長單字（行首就放不下）：硬切
+        while(fresh&&g.measureText(line).width>maxW&&line.length>1){
+          let cut=line.length-1;while(cut>1&&g.measureText(line.slice(0,cut)).width>maxW) cut--;
+          out.push(line.slice(0,cut));line=line.slice(cut);
+        }
+      }else{
+        out.push(line.replace(/\s+$/,''));
+        line=/^\s+$/.test(tk)?'':tk;
+      }
+    });
+    out.push(line.replace(/\s+$/,''));
+  });
+  return out;
+}
+function _lrAllRows(){return _lrLast?_lrLast.pages.flat():[];}
+function _lrEdFill(){
+  const rows=_lrAllRows(),i=rows.findIndex(r=>r.y===_lrEdY);
+  if(i<0) return;
+  const r=rows[i],n=_lrNotesGet()[r.y]||{};
+  document.getElementById('lrEdYr').innerHTML=`${r.y}<small>${t('lrColAge')} ${r.age}・${t('lrColPhase')} ${r.phase}</small>`;
+  const fl=list=>list.map(x=>`${x.v.slice(0,-1).map(p=>p+'/').join('')}<b>${x.v[x.v.length-1]}</b>${x.tag?`<span class="lr-tag">${_lrTagStr(x.tag)}</span>`:''}`).join('　');
+  document.getElementById('lrEdRef').innerHTML=`<span><em>${t('lrColPlus')}</em>　${fl(r.plus)}</span><span><em>${t('lrColMinus')}</em>　${fl(r.minus)}</span>`;
+  _LR_NOTE_KEYS.forEach(k=>{document.getElementById(_LR_ED_IDS[k]).value=n[k]||'';});
+  _lrEdCounts();
+  document.getElementById('lrEdPrev').disabled=i===0;
+  document.getElementById('lrEdNext').disabled=i===rows.length-1;
+  document.getElementById('lrEdSt').textContent=t(_lrLinkedRec()?'lrEdRec':'lrEdDraft');
+  document.getElementById('lrEdOk').textContent=t(_lrLinkedRec()?'lrEdOkRec':'lrEdOkDraft');
+}
+function _lrEdCounts(){_LR_NOTE_KEYS.forEach(k=>{const v=document.getElementById(_LR_ED_IDS[k]).value;document.getElementById(_LR_ED_CNT[k]).textContent=v?`${v.length}/60`:'';});}
+function lrEdOpen(y){
+  if(!_lrLast) return;
+  _lrEdBind();
+  _lrEdY=y;_lrEdFill();
+  document.getElementById('lrEdMask').classList.add('on');document.getElementById('lrEd').classList.add('on');
+  let seen=false;try{seen=localStorage.getItem('lrNotesOnceSeen')==='1';}catch(e){}
+  document.getElementById('lrEdOnce').hidden=seen||!!_lrLinkedRec();
+}
+// 把編輯框目前內容寫回存放處
+function _lrEdCommit(){
+  if(_lrEdY===null) return;
+  const notes=_lrNotesGet(),v={};
+  _LR_NOTE_KEYS.forEach(k=>{const s=document.getElementById(_LR_ED_IDS[k]).value.trim();if(s) v[k]=s;});
+  if(Object.keys(v).length) notes[_lrEdY]=v; else delete notes[_lrEdY];
+  _lrNotesPut(notes);
+}
+function _lrEdFlash(){
+  const ok=document.getElementById('lrEdOk');
+  ok.classList.add('on');clearTimeout(ok._t);ok._t=setTimeout(()=>ok.classList.remove('on'),1200);
+}
+function _lrEdOnInput(){
+  _lrEdCounts();
+  if(_lrEdComposing) return; // 中文輸入法選字中不存
+  clearTimeout(_lrEdTimer);
+  _lrEdTimer=setTimeout(()=>{_lrEdCommit();_lrEdFlash();},500);
+}
+// 編輯框的 HTML 在這段 script 之後，第一次開啟時才綁定事件
+let _lrEdBound=false;
+function _lrEdBind(){
+  if(_lrEdBound) return;_lrEdBound=true;
+  _LR_NOTE_KEYS.forEach(k=>{
+    const el=document.getElementById(_LR_ED_IDS[k]);
+    el.addEventListener('input',_lrEdOnInput);
+    el.addEventListener('compositionstart',()=>{_lrEdComposing=true;});
+    el.addEventListener('compositionend',()=>{_lrEdComposing=false;_lrEdOnInput();});
+  });
+}
+function lrEdStep(d){
+  clearTimeout(_lrEdTimer);_lrEdCommit();
+  const rows=_lrAllRows(),i=rows.findIndex(r=>r.y===_lrEdY),j=Math.max(0,Math.min(rows.length-1,i+d));
+  _lrEdY=rows[j].y;_lrEdFill();
+  document.getElementById('lrEd').scrollTop=0;
+}
+function lrEdClose(noRender){
+  clearTimeout(_lrEdTimer);_lrEdCommit();
+  _lrEdY=null;
+  document.getElementById('lrEdMask').classList.remove('on');document.getElementById('lrEd').classList.remove('on');
+  if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();
+  if(!noRender) renderLifeReview(); // 重畫預覽、列印頁；之前產生的 PDF 也會作廢
+}
+function lrEdDismissOnce(){try{localStorage.setItem('lrNotesOnceSeen','1');}catch(e){}document.getElementById('lrEdOnce').hidden=true;}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&_lrEdY!==null) lrEdClose();});
+
 </script>
 <style id="lrPageRule"></style>
 <div id="lrView" class="lr-view hidden">
@@ -3841,12 +4128,31 @@ async function _lrSharePdf(file,auto){
     </div>
     <div class="lr-actions">
       <div class="lr-seg" id="lrSeg"><button type="button" id="lrSegP" data-l="portrait" class="on" onclick="setLifeReviewLayout('portrait')">直式</button><button type="button" id="lrSegL" data-l="landscape" onclick="setLifeReviewLayout('landscape')">橫式</button></div>
-      <button type="button" class="lr-print" id="lrPrintBtn" onclick="lifeReviewPrint()">列印 ／ 存成 PDF</button>
+      <button type="button" class="lr-print" id="lrPrintBtn" onclick="lifeReviewPrint()">列印 ／ 另存 PDF</button>
     </div>
     <p class="lr-hint" id="lrHint">直式一頁 18 年、橫式一頁 9 年；也可用瀏覽器列印</p>
+    <p class="lr-draft" id="lrDraftTip" hidden><span id="lrDraftTxt">有尚未儲存成紀錄的填寫內容</span> · <a id="lrDraftSave" onclick="openRecordsPanel()">儲存紀錄</a></p>
+    <button type="button" class="lr-clear" id="lrClearBtn" hidden onclick="lrClearAsk()">清除填寫內容</button>
+    <div class="lr-clear-cf" id="lrClearCf" hidden><span id="lrClearCfTxt"></span><div class="lr-clear-cf-btns"><button type="button" class="yes" id="lrClearYes" onclick="lrClearNotes()"></button><button type="button" id="lrClearNo" onclick="lrClearCancel()"></button></div></div>
+    <p class="lr-tap" id="lrTapTip">點表格任一列可以輸入內容，也可以列印空白表格自行填寫。</p>
   </div>
   <div class="lr-pages" id="lrPreview"></div>
   <div class="lr-pages" id="lrPages"></div>
+  <div class="lr-ed-mask" id="lrEdMask" onclick="lrEdClose()"></div>
+  <div class="lr-ed" id="lrEd" role="dialog" aria-modal="true">
+    <div class="lr-ed-top"><div class="lr-ed-yr" id="lrEdYr"></div><button type="button" class="lr-ed-x" id="lrEdX" onclick="lrEdClose()" aria-label="關閉">×</button></div>
+    <div class="lr-ed-ref" id="lrEdRef"></div>
+    <div class="lr-ed-once" id="lrEdOnce" hidden><span id="lrEdOnceTxt"></span><button type="button" id="lrEdOnceOk" onclick="lrEdDismissOnce()"></button></div>
+    <div class="lr-ed-f"><label for="lrEdW"><span id="lrEdLW"></span><i id="lrEdCW"></i></label><textarea id="lrEdW" maxlength="60"></textarea></div>
+    <div class="lr-ed-f"><label for="lrEdL"><span id="lrEdLL"></span><i id="lrEdCL"></i></label><textarea id="lrEdL" maxlength="60"></textarea></div>
+    <div class="lr-ed-f"><label for="lrEdS"><span id="lrEdLS"></span><i id="lrEdCS"></i></label><textarea id="lrEdS" maxlength="60"></textarea></div>
+    <div class="lr-ed-nav">
+      <button type="button" id="lrEdPrev" onclick="lrEdStep(-1)"></button>
+      <button type="button" class="done" id="lrEdDone" onclick="lrEdClose()"></button>
+      <button type="button" id="lrEdNext" onclick="lrEdStep(1)"></button>
+    </div>
+    <div class="lr-ed-st"><span id="lrEdSt"></span><span class="ok" id="lrEdOk"></span></div>
+  </div>
 </div>
 <script defer src="/_vercel/insights/script.js"></script>
 </body>
