@@ -438,6 +438,13 @@ body.lr-open .page > *:not(.header):not(.input-area):not(#errorMsg){display:none
 .rec-item-actions .rec-del{color:#c0392b;border-color:#f0d5d0}
 .rec-item-actions{align-items:center}
 .rec-item-actions button,.rec-item-actions .rec-lr-cf{white-space:nowrap}
+.rec-item-actions button{flex:none}
+/* 確認狀態（一行確認句＋兩顆按鈕）：紀錄面板較窄，按鈕內距與間距收一點 */
+.rec-item-actions[data-cf]{gap:6px}
+.rec-item-actions[data-cf] button{padding:4px 10px}
+.rec-item-actions .rec-lr-cf{display:flex;align-items:baseline;min-width:0}
+.rec-item-actions .rec-cf-fix{flex:none}
+.rec-item-actions .rec-cf-nm{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;min-width:0;display:inline-block;vertical-align:baseline}
 .rec-item-actions .rec-lr-open{color:#b8860b;border-color:#e8d49a}
 .rec-item-actions .rec-del-yes{background:#c0392b;color:#fff;border-color:#c0392b}
 .rec-item-actions .rec-lr-cf{font-size:12px;color:#c0392b}
@@ -905,7 +912,7 @@ const T={
     recSearchPh:'搜尋姓名', recSearchEmpty:'沒有符合的紀錄',
     recImportSuccess:'已匯入 {n} 筆新紀錄', recImportNone:'沒有新紀錄可匯入（可能已經匯入過）', recImportError:'匯入失敗，檔案格式不正確',
     recLoadBtn:'載入', recDeleteBtn:'刪除',
-    recDeleteConfirm:'確認刪除這筆紀錄？', recDeleteYes:'刪除', recDeleteNo:'取消',
+    recDeleteConfirm:'確認刪除此紀錄？', recDeleteConfirmName:'確認刪除{n}？', recDeleteYes:'刪除', recDeleteNo:'取消',
     recExpand:'▼', recCollapse:'▲',
     pairBtn:'合盤', pairMax:'最多勾選兩位',
     pairPanelTitle:'關係的緣與份', pairBondTitle:'緣', pairBondSub:'九階段關係矩陣',
@@ -971,7 +978,7 @@ const T={
     recSearchPh:'Search by name', recSearchEmpty:'No matching records',
     recImportSuccess:'Imported {n} new record(s)', recImportNone:'No new records to import (may already be imported)', recImportError:'Import failed, invalid file format',
     recLoadBtn:'Load', recDeleteBtn:'Delete',
-    recDeleteConfirm:'Delete this record?', recDeleteYes:'Delete', recDeleteNo:'Cancel',
+    recDeleteConfirm:'Delete record?', recDeleteConfirmName:'Delete {n}?', recDeleteYes:'Delete', recDeleteNo:'Cancel',
     recExpand:'▼', recCollapse:'▲',
     pairBtn:'Synastry', pairMax:'Select at most two',
     pairPanelTitle:'Relationship Matrix & Timeline', pairBondTitle:'Bond', pairBondSub:'Nine-Stage Relationship Matrix',
@@ -998,7 +1005,7 @@ const T={
     lrTapTip:'Tap a row to add notes, or print it blank to fill in by hand.', lrEdPrev:'‹ Prev year', lrEdNext:'Next year ›', lrEdDone:'Done', lrEdClose:'Close',
     lrEdDraft:'Auto-saved on this device · Save to Records to keep it', lrEdRec:'Auto-saved to Records', lrEdOkDraft:'✓ Saved', lrEdOkRec:'✓ Saved',
     lrEdOnce:"Notes are stored only on this device — they won't show on another phone or browser.", lrEdOnceOk:'Got it',
-    lrDraftTip:'Notes not yet saved to Records', lrDraftSave:'Save to Records', lrClear:'Clear notes', lrClearConfirm:"Clear all notes? Can't be undone", recLrBadge:'Review', lrClearYes:'Clear', recLrClearConfirm:'Clear review notes?', recLrOpen:'Open',
+    lrDraftTip:'Notes not yet saved to Records', lrDraftSave:'Save to Records', lrClear:'Clear notes', lrClearConfirm:"Clear all notes? Can't be undone", recLrBadge:'Review', lrClearYes:'Clear', recLrClearConfirm:'Clear notes?', recLrOpen:'Open',
     lrColYear:'Year', lrColAge:'Age', lrColPlus:'Yearly (+)', lrColMinus:'Yearly (−)', lrColPhase:'Phase',
     lrEv1:'Work / Study', lrEv2:'Love / Family', lrEv3:'Spiritual / Calling', lrNow:'Now', lrMain:'Main line (every 18 yrs)', lrSubLine:'Sub line',
     lrSolar:'Solar', lrLunar:'Lunar', lrTagLeap:'L', lrTag2:'2', lrTag3:'3',
@@ -2717,7 +2724,13 @@ function askDeleteRecord(id){
   if(!el) return;
   recResetOthers(id);
   el.dataset.cf='1';
-  el.innerHTML=`<span class="rec-lr-cf">${t('recDeleteConfirm')}</span><button class="rec-del-yes" onclick="deleteRecord(${id})">${t('recDeleteYes')}</button><button onclick="recCancelConfirm(${id})">${t('recDeleteNo')}</button>`;
+  // 確認句帶入名字（名字太長由 CSS 依剩餘寬度截斷加「…」）；未命名時用「這筆紀錄」
+  const r=getRecords().find(x=>x.id===id);
+  const nm=r&&r.name&&r.name!==t('recUnnamed')?String(r.name):'';
+  // 前後文字固定不縮，只有名字會縮短：「確認刪除」＋名字＋「？」
+  const parts=t('recDeleteConfirmName').split('{n}');
+  const msg=nm?`<span class="rec-cf-fix">${parts[0]}</span><span class="rec-cf-nm">${escapeHtmlRec(nm)}</span><span class="rec-cf-fix">${parts[1]||''}</span>`:`<span class="rec-cf-fix">${t('recDeleteConfirm')}</span>`;
+  el.innerHTML=`<span class="rec-lr-cf">${msg}</span><button class="rec-del-yes" onclick="deleteRecord(${id})">${t('recDeleteYes')}</button><button onclick="recCancelConfirm(${id})">${t('recDeleteNo')}</button>`;
 }
 function recCancelConfirm(id){
   const el=document.getElementById('rec-actions-'+id);
