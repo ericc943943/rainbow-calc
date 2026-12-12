@@ -860,7 +860,7 @@ const T={
     pairShot:'合盤',
     bd3Divider:'— 第三組生日 —',
     lrOpen:'產生生命回顧表 ›', lrBack:'關閉', lrTitle:'生命回顧表', lrSub:'彩虹數字學', lrName:'名字', lrYear:'回顧年度',
-    lrPortrait:'直式', lrLandscape:'橫式', lrPrint:'列印 ／ 存成 PDF', lrHint:'直式一頁 18 年、橫式一頁 9 年；也可以直接用瀏覽器的列印功能',
+    lrPortrait:'直式', lrLandscape:'橫式', lrPrint:'列印 ／ 存成 PDF', lrHint:'直式一頁 18 年、橫式一頁 9 年；也可用瀏覽器列印', lrHintApp:'直式一頁 18 年、橫式一頁 9 年',
     lrColYear:'西元', lrColAge:'歲次', lrColPlus:'流年(+)', lrColMinus:'流年(−)', lrColPhase:'位格',
     lrEv1:'工作／學業', lrEv2:'感情／家庭', lrEv3:'靈修／志業', lrNow:'當下', lrMain:'主線（每 18 年）', lrSubLine:'副線（中間隔 9 年）',
     lrSolar:'陽曆', lrLunar:'陰曆', lrTagLeap:'閏', lrTag2:'二', lrTag3:'三',
@@ -922,7 +922,7 @@ const T={
     pairShot:'Synastry',
     bd3Divider:'— Third Birthday —',
     lrOpen:'Generate Life Review ›', lrBack:'Close', lrTitle:'Life Review', lrSub:'Rainbow Numerology', lrName:'Name', lrYear:'Review Year',
-    lrPortrait:'Portrait', lrLandscape:'Landscape', lrPrint:'Print / PDF', lrHint:"Portrait: 18 yrs per page · Landscape: 9 yrs per page. You can also use your browser's print.",
+    lrPortrait:'Portrait', lrLandscape:'Landscape', lrPrint:'Print / PDF', lrHint:'Portrait: 18 yrs/page · Landscape: 9 yrs/page · or use browser print', lrHintApp:'Portrait: 18 yrs per page · Landscape: 9 yrs per page',
     lrColYear:'Year', lrColAge:'Age', lrColPlus:'Yearly (+)', lrColMinus:'Yearly (−)', lrColPhase:'Phase',
     lrEv1:'Work / Study', lrEv2:'Love / Family', lrEv3:'Spiritual / Calling', lrNow:'Now', lrMain:'Main line (every 18 yrs)', lrSubLine:'Sub line',
     lrSolar:'Solar', lrLunar:'Lunar', lrTagLeap:'L', lrTag2:'2', lrTag3:'3',
@@ -3532,7 +3532,7 @@ function setLifeReviewLayout(l){
 function applyLifeReviewLang(){
   const set=(id,key)=>{const el=document.getElementById(id);if(el) el.textContent=t(key);};
   document.getElementById('lrBackBtn').setAttribute('aria-label',t('lrBack'));set('lrHeadTitle','lrTitle');set('lrNameLabel','lrName');set('lrYearLabel','lrYear');
-  set('lrSegP','lrPortrait');set('lrSegL','lrLandscape');set('lrPrintBtn','lrPrint');set('lrHint','lrHint');
+  set('lrSegP','lrPortrait');set('lrSegL','lrLandscape');set('lrPrintBtn','lrPrint');set('lrHint',_lrNeedsPdf()?'lrHintApp':'lrHint'); // 主畫面 App／App 版沒有瀏覽器列印，不提
 }
 function renderLifeReview(){
   // 內容變了，之前產生的 PDF 作廢
@@ -3821,7 +3821,7 @@ async function _lrSharePdf(file,auto){
       <div class="lr-seg" id="lrSeg"><button type="button" id="lrSegP" data-l="portrait" class="on" onclick="setLifeReviewLayout('portrait')">直式</button><button type="button" id="lrSegL" data-l="landscape" onclick="setLifeReviewLayout('landscape')">橫式</button></div>
       <button type="button" class="lr-print" id="lrPrintBtn" onclick="lifeReviewPrint()">列印 ／ 存成 PDF</button>
     </div>
-    <p class="lr-hint" id="lrHint">直式一頁 18 年、橫式一頁 9 年；也可以直接用瀏覽器的列印功能</p>
+    <p class="lr-hint" id="lrHint">直式一頁 18 年、橫式一頁 9 年；也可用瀏覽器列印</p>
   </div>
   <div class="lr-pages" id="lrPreview"></div>
   <div class="lr-pages" id="lrPages"></div>
