@@ -269,17 +269,21 @@ body.lr-open .page > *:not(.header):not(.input-area):not(#errorMsg){display:none
 .lr-ph-title small{font-size:8pt;font-weight:400;color:#999;letter-spacing:.05em;margin-left:2mm}
 .lr-ph-info{font-size:8pt;color:#666;text-align:right;line-height:1.5}
 .lr-ph-info b{color:#1a1a1a;font-weight:500;font-size:10pt}
+.lr-bd{border-collapse:collapse;margin-left:auto;font-size:inherit;color:inherit}
+.lr-bd td{padding:0;text-align:left;white-space:nowrap;line-height:1.5;vertical-align:baseline}
+.lr-bd td.lr-bd-name{text-align:right}
+.lr-bd td.lr-bd-name b{margin-right:1em}
 .lr-table{width:100%;border-collapse:collapse;table-layout:fixed}
 .lr-table th{font-size:7.5pt;font-weight:500;color:#666;height:7mm;border-bottom:.3mm solid #999;padding:0 .5mm;letter-spacing:.03em;white-space:nowrap;overflow:hidden}
 .lr-table td{border-bottom:.2mm solid #bbb;text-align:center;vertical-align:middle;padding:0;font-size:9pt}
 .lr-table td+td,.lr-table th+th{border-left:.2mm solid #ddd}
 .lr-table td.lr-ev{border-left:.2mm solid #bbb}
-.lr-page.portrait tbody tr{height:13mm}
-.lr-page.landscape tbody tr{height:18.2mm}
-.lr-page.portrait.two tbody tr{height:12.7mm}
-.lr-page.landscape.two tbody tr{height:17.8mm}
-.lr-page.portrait.three tbody tr{height:12.4mm}
-.lr-page.landscape.three tbody tr{height:17.3mm}
+.lr-page.portrait .lr-table tbody tr{height:13mm}
+.lr-page.landscape .lr-table tbody tr{height:18.2mm}
+.lr-page.portrait.two .lr-table tbody tr{height:12.7mm}
+.lr-page.landscape.two .lr-table tbody tr{height:17.8mm}
+.lr-page.portrait.three .lr-table tbody tr{height:12.4mm}
+.lr-page.landscape.three .lr-table tbody tr{height:17.3mm}
 .lr-yr{font-size:9.5pt!important;font-weight:500}
 .lr-now{display:block;font-size:6.5pt;color:#b8860b;font-weight:500;letter-spacing:.1em;margin-top:.3mm;font-family:'M PLUS Rounded 1c',sans-serif}
 .lr-age{color:#999;font-size:8.5pt!important}
@@ -287,7 +291,13 @@ body.lr-open .page > *:not(.header):not(.input-area):not(#errorMsg){display:none
 .lr-fl .d{color:#1a1a1a;font-weight:500}
 .lr-fv{line-height:1.35;white-space:nowrap}
 .lr-page.three .lr-fv{font-size:7.5pt;line-height:1.25}
-.lr-tag{font-family:'M PLUS Rounded 1c',sans-serif;font-size:6.5pt;color:#999}
+.lr-tag{font-family:'M PLUS Rounded 1c',sans-serif;font-size:5.5pt;color:#999}
+.lr-fvn{position:relative}
+.lr-sup{position:absolute;left:100%;top:-.45em;margin-left:.4mm;line-height:1}
+.lr-bd-sup{vertical-align:super;line-height:0;margin-left:.4mm}
+/* 中文：小字貼在數字後面、同一基線；寬度 0 不影響數字置中 */
+.lr-sup.lr-adj{position:static;display:inline-block;width:0;margin:0;line-height:inherit;text-indent:.3mm;white-space:nowrap}
+.lr-bd-sup.lr-adj{vertical-align:baseline;margin-left:.3mm}
 .lr-ph{font-size:9.5pt!important;font-weight:500}
 .lr-table tr.main td{background:#fdf0c8}
 .lr-table tr.sub td{background:#d6f5d6}
@@ -3474,7 +3484,7 @@ function _lrFlowHtml(parts){
 function _lrTagStr(tag){
   if(!tag) return'';
   const key={'閏':'lrTagLeap','二':'lrTag2','三':'lrTag3'}[tag];
-  return lang==='en'?`(${t(key)})`:`（${t(key)}）`;
+  return t(key); // 不加括弧；中文小字緊鄰數字、英文以上標呈現
 }
 function _lrEsc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function _lrSets(){
@@ -3484,7 +3494,7 @@ function _lrSets(){
     if(!l) return;
     let tag='';
     if(i===0) tag=l.isLeap?'閏':'';
-    else if(st.dividerKey==='bd2Divider') tag='二';
+    else if(st.dividerKey==='bd2Divider'||st.dividerKey==='leapDivider') tag='二'; // 閏月的另一組也標「二」
     else if(st.dividerKey==='bd3Divider') tag='三';
     sets.push({sy:st.by,sm:st.bm,sd:st.bd,ly:l.year,lm:l.month,ld:l.day,lleap:l.isLeap,tag});
   });
@@ -3570,23 +3580,26 @@ function renderLifeReview(){
   const colgroup=portrait
     ?`<col style="width:13mm"><col style="width:8mm"><col style="width:${flW}mm"><col style="width:${flW}mm"><col style="width:10mm"><col><col><col>`
     :`<col style="width:15mm"><col style="width:9mm"><col style="width:${flW}mm"><col style="width:${flW}mm"><col style="width:11mm"><col><col><col>`;
-  const cell=list=>list.map(x=>`<div class="lr-fv">${_lrFlowHtml(x.v)}${x.tag?`<span class="lr-tag">${_lrTagStr(x.tag)}</span>`:''}</div>`).join('');
-  const bdInfo=sets.map(st=>`${t('lrSolar')} <span class="lr-num">+${st.sy}/${p2(st.sm)}/${p2(st.sd)}</span>　${t('lrLunar')} <span class="lr-num">-${st.ly}/${st.lleap?t('leap')+(lang==='en'?' ':''):''}${p2(st.lm)}/${p2(st.ld)}</span>${sets.length>1?`<span class="lr-tag">${st.tag?_lrTagStr(st.tag):'　'}</span>`:''}`).join('<br>');
+  const cell=list=>list.map(x=>`<div class="lr-fv"><span class="lr-fvn">${_lrFlowHtml(x.v)}${x.tag?`<span class="lr-tag lr-sup${lang==='en'?'':' lr-adj'}">${_lrTagStr(x.tag)}</span>`:''}</span></div>`).join('');
+  // 頁首生日：多組時用表格欄位對齊（陽曆、陰曆、標記各自一欄）
+  const bdInfo=`<table class="lr-bd">${sets.map((st,i)=>`<tr><td class="lr-bd-name">${i===0&&name?`<b>${_lrEsc(name)}</b>`:''}</td><td>${t('lrSolar')} <span class="lr-num">+${st.sy}/${p2(st.sm)}/${p2(st.sd)}</span></td><td>　${t('lrLunar')} <span class="lr-num">-${st.ly}/${st.lleap?t('leap')+(lang==='en'?' ':''):''}${p2(st.lm)}/${p2(st.ld)}</span>${sets.length>1&&st.tag&&st.tag!=='閏'?`<span class="lr-tag lr-bd-sup${lang==='en'?'':' lr-adj'}">${_lrTagStr(st.tag)}</span>`:''}</td></tr>`).join('')}</table>`;
   const pages=[];
   for(let i=0;i<rows.length;i+=perPage) pages.push(rows.slice(i,i+perPage));
   // 產生 PDF 用（Canvas 直接繪製）
   const R=(t,c)=>({t,pt:8,fam:_LR_FR,w:400,c:c||'#666'}),M=(t)=>({t,pt:8,fam:_LR_FM,w:400,c:'#666'});
-  const infoLines=sets.map((st,i)=>{
-    const parts=[];
-    if(i===0&&name) parts.push({t:name,pt:10,fam:_LR_FR,w:500,c:'#1a1a1a'},R('　'));
-    parts.push(R(t('lrSolar')+' '),M(`+${st.sy}/${p2(st.sm)}/${p2(st.sd)}`),R('　'+t('lrLunar')+' '),M(`-${st.ly}/${st.lleap?t('leap')+(lang==='en'?' ':''):''}${p2(st.lm)}/${p2(st.ld)}`));
-    if(sets.length>1&&st.tag) parts.push({t:_lrTagStr(st.tag),pt:6.5,fam:_LR_FR,w:400,c:'#999'});
-    return parts;
-  });
+  // 每列：pre＝名字（只在第一列），cols＝[陽曆, 陰曆, 標記] 三欄，繪製時各欄取最大寬度對齊
+  const infoLines=sets.map((st,i)=>({
+    pre:(i===0&&name)?[{t:name,pt:10,fam:_LR_FR,w:500,c:'#1a1a1a'},R('　')]:[],
+    cols:[
+      [R(t('lrSolar')+' '),M(`+${st.sy}/${p2(st.sm)}/${p2(st.sd)}`)],
+      [R('　'+t('lrLunar')+' '),M(`-${st.ly}/${st.lleap?t('leap')+(lang==='en'?' ':''):''}${p2(st.lm)}/${p2(st.ld)}`)],
+      (sets.length>1&&st.tag&&st.tag!=='閏')?[{t:_lrTagStr(st.tag),pt:5.5,fam:_LR_FR,w:400,c:'#999'}]:[]
+    ]
+  }));
   _lrLast={pages,meta:{portrait,perPage,title:t('lrTitle'),sub:t('lrSub'),infoLines,yearLine:[R(t('lrYear')+' '),M(String(ry))],
     cols:portrait?[13,8,flW,flW,10]:[15,9,flW,flW,11],flowPt:sets.length>=3?7.5:9,
     heads:[t('lrColYear'),t('lrColAge'),t('lrColPlus'),t('lrColMinus'),t('lrColPhase'),t('lrEv1'),t('lrEv2'),t('lrEv3')],
-    nowText:t('lrNow'),mainText:t('lrMain'),subText:t('lrSubLine'),tagText:_lrTagStr},name};
+    nowText:t('lrNow'),mainText:t('lrMain'),subText:t('lrSubLine'),tagText:_lrTagStr,tagAdj:lang!=='en'},name};
   pagesEl.innerHTML=pages.map((pr,pi)=>{
     const body=pr.map((r,ri)=>{
       const cls=[r.line,(ri>0&&r.phase===1)?'lr-cycle':''].filter(Boolean).join(' ');
@@ -3594,7 +3607,7 @@ function renderLifeReview(){
     }).join('');
     return`<div class="lr-page ${_lrLayout}${multi}">
       <div class="lr-ph-head"><div class="lr-ph-title">${t('lrTitle')}<small>${t('lrSub')}</small></div>
-        <div class="lr-ph-info">${name?`<b>${_lrEsc(name)}</b>　`:''}${bdInfo}<br>${t('lrYear')} <span class="lr-num">${ry}</span></div></div>
+        <div class="lr-ph-info">${bdInfo}${t('lrYear')} <span class="lr-num">${ry}</span></div></div>
       <table class="lr-table">${colgroup}
         <thead><tr><th>${t('lrColYear')}</th><th>${t('lrColAge')}</th><th>${t('lrColPlus')}</th><th>${t('lrColMinus')}</th><th>${t('lrColPhase')}</th><th class="lr-ev">${t('lrEv1')}</th><th class="lr-ev">${t('lrEv2')}</th><th class="lr-ev">${t('lrEv3')}</th></tr></thead>
         <tbody>${body}</tbody></table>
@@ -3663,7 +3676,16 @@ function _lrDrawPage(pr,meta,pi,total,K){
   const nInfo=meta.infoLines.length+1;
   const headH=Math.max(8,nInfo*infoLH)+2.5;
   runs([{t:meta.title,pt:13,fam:_LR_FR,w:500,c:'#1a1a1a'},{t:'  '+meta.sub,pt:8,fam:_LR_FR,w:400,c:'#999'}],1,headH-2.5-1,'left');
-  meta.infoLines.forEach((parts,i)=>runs(parts,PW-1,headH-2.5-(nInfo-1-i)*infoLH-infoLH*0.3,'right'));
+  // 生日各欄對齊：先量每欄最大寬度，由右往左排，欄內靠左
+  const runW=parts=>parts.reduce((a,p)=>{font(p.pt,p.fam,p.w);return a+g.measureText(p.t).width;},0);
+  const colW=[0,1,2].map(c=>Math.max(0,...meta.infoLines.map(l=>runW(l.cols[c]))));
+  const colX=[];{let x=PW-1;for(let c=2;c>=0;c--){x-=colW[c];colX[c]=x;}}
+  meta.infoLines.forEach((l,i)=>{
+    const y=headH-2.5-(nInfo-1-i)*infoLH-infoLH*0.3;
+    runs(l.cols[0],colX[0],y,'left');runs(l.cols[1],colX[1],y,'left');
+    if(l.cols[2].length) runs(l.cols[2],colX[1]+runW(l.cols[1])+0.4,meta.tagAdj?y:y-1.2,'left'); // 中文小字緊鄰、英文上標，緊接陰曆日期
+    if(l.pre.length) runs(l.pre,colX[0],y,'right');
+  });
   runs(meta.yearLine,PW-1,headH-2.5-infoLH*0.3,'right');
   line(0,headH,PW,headH,0.4,'#1a1a1a');
   // ── 欄寬 ──
@@ -3694,8 +3716,8 @@ function _lrDrawPage(pr,meta,pi,total,K){
       const y0=cy-(list.length-1)*lh/2+pt*_LR_PT*0.36;
       list.forEach((it,j)=>{
         const parts=it.v.map((p,i)=>i===it.v.length-1?{t:p,pt,fam:_LR_FM,w:500,c:'#1a1a1a'}:{t:p+'/',pt,fam:_LR_FM,w:400,c:'#999'});
-        if(it.tag) parts.push({t:meta.tagText(it.tag),pt:6.5,fam:_LR_FR,w:400,c:'#999'});
-        runs(parts,x,y0+j*lh,'center');
+        runs(parts,x,y0+j*lh,'center'); // 只有數字置中，標記不影響對齊
+        if(it.tag){const nw=runW(parts);runs([{t:meta.tagText(it.tag),pt:5.5,fam:_LR_FR,w:400,c:'#999'}],x+nw/2+(meta.tagAdj?0.3:0.4),y0+j*lh+(meta.tagAdj?0:-pt*_LR_PT*0.38),'left');}
       });
     });
     runs([{t:String(r.phase),pt:9.5,fam:_LR_FM,w:500,c:'#1a1a1a'}],(xs[4]+xs[5])/2,cy+9.5*_LR_PT*0.36,'center');
