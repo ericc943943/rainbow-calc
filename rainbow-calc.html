@@ -609,7 +609,7 @@ body.lr-open .page > *:not(.header):not(.input-area):not(#errorMsg){display:none
 .wc-del{-webkit-appearance:none;appearance:none;position:absolute;top:-6px;right:-6px;width:28px;height:28px;border:none;background:none;color:#aaa;font-size:16px;line-height:28px;padding:0;cursor:pointer;font-family:inherit;z-index:1}
 .wc-results{margin-top:12px;text-align:left}
 .wc-card{padding:14px 0;border-top:1px dashed #ddd}
-/* 最後一張卡片底部縮 2px：英文名秘數最後一行到流年分隔線＝32px，跟其他主要區塊一致（本區 padding-bottom 16px＋流年 margin-top 16px），跟位格→靈魂本質一致 */
+/* 最後一張卡片底部縮 2px：英文姓名數最後一行到流年分隔線＝32px，跟其他主要區塊一致（本區 padding-bottom 16px＋流年 margin-top 16px），跟位格→靈魂本質一致 */
 .wc-card:last-child{padding-bottom:0}
 /* 沒有結果時，區塊最後一行是「新增別名 +」：名字輸入框到流年實線＝40px（輸入框→按鈕 8＋按鈕 20＋按鈕→實線 12） */
 #wcResults:empty{margin-top:-20px;height:0}
@@ -752,7 +752,7 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
           <div id="soulOutput"></div>
         </div>
         <div class="wc-section" id="wcSection">
-          <div class="section-title" style="text-align:center"><span style="position:relative;display:inline-block"><span id="wcTitleText">英文名秘數</span><button type="button" onclick="openWcRefModal()" aria-label="?" style="-webkit-appearance:none;appearance:none;background:none;border:1px solid #ccc;border-radius:50%;width:16px;height:16px;font-size:10px;line-height:1;color:#888;cursor:pointer;padding:0;position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:6px">?</button></span></div>
+          <div class="section-title" style="text-align:center"><span style="position:relative;display:inline-block"><span id="wcTitleText">英文姓名數</span><button type="button" onclick="openWcRefModal()" aria-label="?" style="-webkit-appearance:none;appearance:none;background:none;border:1px solid #ccc;border-radius:50%;width:16px;height:16px;font-size:10px;line-height:1;color:#888;cursor:pointer;padding:0;position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:6px">?</button></span></div>
           <div class="wc-inputs">
             <div class="wc-row">
               <div class="wc-field">
@@ -881,7 +881,7 @@ document.write('<script src="' + (window.__isNative ? 'lib/html2canvas.min.js' :
 const T={
   zh:{
     titleSub:'計算器',
-    wcTitle:'英文名秘數', wcRefTitle:'字母數字對照表', wcPassport:'護照名', wcSurname:'姓', wcGiven:'名（護照拼法）', wcAlias:'別名',
+    wcTitle:'英文姓名數', wcRefTitle:'字母數字對照表', wcPassport:'護照名', wcSurname:'姓', wcGiven:'名（護照拼法）', wcAlias:'別名',
     wcAdd:'新增別名 +', wcDel:'刪除',
     wcAltOrdinal:'字序', wcAltPytha:'畢氏',
     today:'今天',
@@ -3573,7 +3573,7 @@ function openSoulRefModal(){
   ).join('');
   document.getElementById('soulRefModal').classList.remove('hidden');
 }
-// 英文名秘數「?」：字母數字對照表（彩虹數字／畢氏／字序）
+// 英文姓名數「?」：字母數字對照表（彩虹數字／畢氏／字序）
 // 欄＝數字、列＝字母（數字在上排，字母往下排）
 function wcRefTable(heads,cols){
   const rows=Math.max(...cols.map(c=>c.length));
