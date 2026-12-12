@@ -3594,10 +3594,11 @@ function openWcRefModal(){
     ordinal+=wcRefTable(nums,nums.map(k=>[k?String.fromCharCode(64+k):'']));
   }
   const zh=lang!=='en';
-  const sec=title=>`<div class="ref-desc-title" style="margin-top:14px">${title}</div>`;
+  const sec=(title,mt=14)=>`<div class="ref-desc-title" style="margin-top:${mt}px">${title}</div>`;
+  // 彩虹數字→畢氏 4px、畢氏→字序 20px：彩虹數字表格各欄長短不一、下方留白多，畢氏三排排滿，用不同間距讓視覺上一致
   const html=sec(zh?'彩虹數字':'Rainbow Numerology')+wcRefTable(n9,academy)
-    +sec(zh?'畢氏':'Pythagorean')+wcRefTable(n9,pytha)
-    +sec(zh?'字序':'Ordinal')+ordinal;
+    +sec(zh?'畢氏':'Pythagorean',4)+wcRefTable(n9,pytha)
+    +sec(zh?'字序':'Ordinal',20)+ordinal;
   document.getElementById('wcRefTitleText').textContent=t('wcRefTitle');
   document.getElementById('wcRefBody').innerHTML=html;
   document.getElementById('wcRefModal').classList.remove('hidden');
