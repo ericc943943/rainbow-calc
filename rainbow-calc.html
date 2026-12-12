@@ -232,7 +232,8 @@ body.lr-open .page > *:not(.header):not(.input-area):not(#errorMsg){display:none
 .lr-view{background:#f5f5f5;padding-bottom:40px}
 .lr-controls{max-width:480px;margin:0 auto;padding:4px 20px 12px;background:#fff;border-top:1px solid #eee}
 .lr-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-bottom:14px}
-.lr-back{justify-self:start;border:none;background:none;color:#999;font-size:13px;padding:6px 0;cursor:pointer;font-family:'M PLUS Rounded 1c',sans-serif}
+/* 右上角關閉（×），樣式同紀錄面板 */
+.lr-back{justify-self:end;border:none;background:none;color:#999;font-size:20px;line-height:1;padding:6px 4px;cursor:pointer;font-family:'M PLUS Rounded 1c',sans-serif}
 .lr-head-title{font-size:16px;font-weight:500;letter-spacing:.1em}
 .lr-row{display:flex;gap:8px;margin-bottom:10px;align-items:center}
 .lr-row label{font-size:12px;color:#999;width:72px;flex:none}
@@ -858,7 +859,7 @@ const T={
     soulExceedNote:'超過對照表範圍，無前例可循',
     pairShot:'合盤',
     bd3Divider:'— 第三組生日 —',
-    lrOpen:'產生生命回顧表 ›', lrBack:'‹ 返回', lrTitle:'生命回顧表', lrSub:'彩虹數字學', lrName:'名字', lrYear:'回顧年度',
+    lrOpen:'產生生命回顧表 ›', lrBack:'關閉', lrTitle:'生命回顧表', lrSub:'彩虹數字學', lrName:'名字', lrYear:'回顧年度',
     lrPortrait:'直式', lrLandscape:'橫式', lrPrint:'列印 ／ 存成 PDF', lrHint:'直式一頁 18 年、橫式一頁 9 年；也可以直接用瀏覽器的列印功能',
     lrColYear:'西元', lrColAge:'歲次', lrColPlus:'流年(+)', lrColMinus:'流年(−)', lrColPhase:'位格',
     lrEv1:'工作／學業', lrEv2:'感情／家庭', lrEv3:'靈修／志業', lrNow:'當下', lrMain:'主線（每 18 年）', lrSubLine:'副線（中間隔 9 年）',
@@ -920,7 +921,7 @@ const T={
     soulExceedNote:'Beyond the reference table — no precedent yet',
     pairShot:'Synastry',
     bd3Divider:'— Third Birthday —',
-    lrOpen:'Generate Life Review ›', lrBack:'‹ Back', lrTitle:'Life Review', lrSub:'Rainbow Numerology', lrName:'Name', lrYear:'Review Year',
+    lrOpen:'Generate Life Review ›', lrBack:'Close', lrTitle:'Life Review', lrSub:'Rainbow Numerology', lrName:'Name', lrYear:'Review Year',
     lrPortrait:'Portrait', lrLandscape:'Landscape', lrPrint:'Print / PDF', lrHint:"Portrait: 18 yrs per page · Landscape: 9 yrs per page. You can also use your browser's print.",
     lrColYear:'Year', lrColAge:'Age', lrColPlus:'Yearly (+)', lrColMinus:'Yearly (−)', lrColPhase:'Phase',
     lrEv1:'Work / Study', lrEv2:'Love / Family', lrEv3:'Spiritual / Calling', lrNow:'Now', lrMain:'Main line (every 18 yrs)', lrSubLine:'Sub line',
@@ -3530,7 +3531,7 @@ function setLifeReviewLayout(l){
 }
 function applyLifeReviewLang(){
   const set=(id,key)=>{const el=document.getElementById(id);if(el) el.textContent=t(key);};
-  set('lrBackBtn','lrBack');set('lrHeadTitle','lrTitle');set('lrNameLabel','lrName');set('lrYearLabel','lrYear');
+  document.getElementById('lrBackBtn').setAttribute('aria-label',t('lrBack'));set('lrHeadTitle','lrTitle');set('lrNameLabel','lrName');set('lrYearLabel','lrYear');
   set('lrSegP','lrPortrait');set('lrSegL','lrLandscape');set('lrPrintBtn','lrPrint');set('lrHint','lrHint');
 }
 function renderLifeReview(){
@@ -3811,7 +3812,7 @@ async function _lrSharePdf(file,auto){
 <style id="lrPageRule"></style>
 <div id="lrView" class="lr-view hidden">
   <div class="lr-controls">
-    <div class="lr-top"><button type="button" class="lr-back" id="lrBackBtn" onclick="closeLifeReview()">‹ 返回</button><div class="lr-head-title" id="lrHeadTitle">生命回顧表</div><span></span></div>
+    <div class="lr-top"><span></span><div class="lr-head-title" id="lrHeadTitle">生命回顧表</div><button type="button" class="lr-back" id="lrBackBtn" onclick="closeLifeReview()" aria-label="關閉">×</button></div>
     <div class="lr-row lr-row2">
       <div class="lr-f lr-f-name"><label id="lrNameLabel" for="lrName">名字</label><input id="lrName" maxlength="20" autocomplete="off" autocorrect="off" spellcheck="false" oninput="renderLifeReview()"></div>
       <div class="lr-f lr-f-year"><label id="lrYearLabel" for="lrYear">回顧年度</label><input id="lrYear" class="lr-num" maxlength="4" inputmode="numeric" autocomplete="off" oninput="renderLifeReview()"></div>
