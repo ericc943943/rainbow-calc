@@ -225,7 +225,8 @@ body{background:#f5f5f5;color:#1a1a1a;font-family:'M PLUS Rounded 1c',sans-serif
 .lr-open-row{text-align:right;margin:-4px 0 8px}
 .fyt-legend-bottom{margin-top:12px}
 .lr-open-btn{border:none;background:none;padding:4px 0;color:#999;font-size:10px;text-decoration:underline;text-underline-offset:2px;text-decoration-color:#ccc;cursor:pointer;font-family:'M PLUS Rounded 1c',sans-serif;white-space:nowrap}
-body.lr-open > *:not(#lrView){display:none!important}
+/* 開啟生命回顧表時隱藏計算器其他畫面；html2canvas 截圖時插入 body 的暫存 iframe 不能被隱藏，否則產生 PDF 會是空白 */
+body.lr-open > *:not(#lrView):not(.html2canvas-container){display:none!important}
 .lr-view{background:#f5f5f5;min-height:100vh;padding-bottom:40px}
 .lr-controls{max-width:480px;margin:0 auto;padding:16px 20px 8px;background:#fff}
 .lr-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-bottom:14px}
@@ -856,7 +857,8 @@ const T={
     lrPortrait:'直式', lrLandscape:'橫式', lrPrint:'列印 ／ 存成 PDF', lrHint:'直式一頁 18 年、橫式一頁 9 年；也可以直接用瀏覽器的列印功能',
     lrColYear:'西元', lrColAge:'歲次', lrColPlus:'流年(+)', lrColMinus:'流年(−)', lrColPhase:'位格',
     lrEv1:'工作／學業', lrEv2:'感情／家庭', lrEv3:'靈修／志業', lrNow:'當下', lrMain:'主線（每 18 年）', lrSubLine:'副線（中間隔 9 年）',
-    lrSolar:'陽曆', lrLunar:'陰曆', lrTagLeap:'閏', lrTag2:'二', lrTag3:'三'
+    lrSolar:'陽曆', lrLunar:'陰曆', lrTagLeap:'閏', lrTag2:'二', lrTag3:'三',
+    lrMaking:'產生 PDF 中…', lrShare:'PDF 已產生，點此分享', lrPdfFail:'產生 PDF 失敗，請改用 Safari 開啟網站後列印。'
   },
   en:{
     titleSub:'Calculator',
@@ -917,7 +919,8 @@ const T={
     lrPortrait:'Portrait', lrLandscape:'Landscape', lrPrint:'Print / PDF', lrHint:"Portrait: 18 yrs per page · Landscape: 9 yrs per page. You can also use your browser's print.",
     lrColYear:'Year', lrColAge:'Age', lrColPlus:'Yearly (+)', lrColMinus:'Yearly (−)', lrColPhase:'Phase',
     lrEv1:'Work / Study', lrEv2:'Love / Family', lrEv3:'Spiritual / Calling', lrNow:'Now', lrMain:'Main line (every 18 yrs)', lrSubLine:'Sub line',
-    lrSolar:'Solar', lrLunar:'Lunar', lrTagLeap:'L', lrTag2:'2', lrTag3:'3'
+    lrSolar:'Solar', lrLunar:'Lunar', lrTagLeap:'L', lrTag2:'2', lrTag3:'3',
+    lrMaking:'Creating PDF…', lrShare:'PDF ready — tap to share', lrPdfFail:'Could not create the PDF. Please open the site in Safari and print from there.'
   }
 };
 let lang='zh';
@@ -3444,6 +3447,7 @@ function closeSoulRefModal(){
 // 各組生日各自從自己的出生年起算（同 Excel《生命回顧表格》以歲次查陰曆流年）。
 // 生日組別取自 _soulSets：閏月生日本身標（閏）、閏月自動產生的次月版不標、手動輸入的生日標（二）或（三）。
 let _lrLayout='portrait';
+let _lrLast=null;
 let _lrScrollY=0;
 const _lrDS=s=>String(s).split('').reduce((a,c)=>a+(+c),0);
 function _lrChain(total){
@@ -3518,6 +3522,8 @@ function applyLifeReviewLang(){
   set('lrSegP','lrPortrait');set('lrSegL','lrLandscape');set('lrPrintBtn','lrPrint');set('lrHint','lrHint');
 }
 function renderLifeReview(){
+  // 內容變了，之前產生的 PDF 作廢
+  if(typeof _lrPdfFile!=='undefined'&&_lrPdfFile){_lrPdfFile=null;_lrSetPrintBtn('lrPrint',false);}
   const view=document.getElementById('lrView');
   if(view.classList.contains('hidden')) return;
   const pagesEl=document.getElementById('lrPages');
@@ -3550,6 +3556,19 @@ function renderLifeReview(){
   const bdInfo=sets.map(st=>`${t('lrSolar')} <span class="lr-num">+${st.sy}/${p2(st.sm)}/${p2(st.sd)}</span>　${t('lrLunar')} <span class="lr-num">-${st.ly}/${st.lleap?t('leap')+(lang==='en'?' ':''):''}${p2(st.lm)}/${p2(st.ld)}</span>${sets.length>1?`<span class="lr-tag">${st.tag?_lrTagStr(st.tag):'　'}</span>`:''}`).join('<br>');
   const pages=[];
   for(let i=0;i<rows.length;i+=perPage) pages.push(rows.slice(i,i+perPage));
+  // 產生 PDF 用（Canvas 直接繪製）
+  const R=(t,c)=>({t,pt:8,fam:_LR_FR,w:400,c:c||'#666'}),M=(t)=>({t,pt:8,fam:_LR_FM,w:400,c:'#666'});
+  const infoLines=sets.map((st,i)=>{
+    const parts=[];
+    if(i===0&&name) parts.push({t:name,pt:10,fam:_LR_FR,w:500,c:'#1a1a1a'},R('　'));
+    parts.push(R(t('lrSolar')+' '),M(`+${st.sy}/${p2(st.sm)}/${p2(st.sd)}`),R('　'+t('lrLunar')+' '),M(`-${st.ly}/${st.lleap?t('leap')+(lang==='en'?' ':''):''}${p2(st.lm)}/${p2(st.ld)}`));
+    if(sets.length>1&&st.tag) parts.push({t:_lrTagStr(st.tag),pt:6.5,fam:_LR_FR,w:400,c:'#999'});
+    return parts;
+  });
+  _lrLast={pages,meta:{portrait,perPage,title:t('lrTitle'),sub:t('lrSub'),infoLines,yearLine:[R(t('lrYear')+' '),M(String(ry))],
+    cols:portrait?[13,8,flW,flW,10]:[15,9,flW,flW,11],flowPt:sets.length>=3?7.5:9,
+    heads:[t('lrColYear'),t('lrColAge'),t('lrColPlus'),t('lrColMinus'),t('lrColPhase'),t('lrEv1'),t('lrEv2'),t('lrEv3')],
+    nowText:t('lrNow'),mainText:t('lrMain'),subText:t('lrSubLine'),tagText:_lrTagStr},name};
   pagesEl.innerHTML=pages.map((pr,pi)=>{
     const body=pr.map((r,ri)=>{
       const cls=[r.line,(ri>0&&r.phase===1)?'lr-cycle':''].filter(Boolean).join(' ');
@@ -3574,6 +3593,182 @@ function _lrFitZoom(){
   document.getElementById('lrPages').style.setProperty('--lrz',(avail/px).toFixed(3));
 }
 window.addEventListener('resize',()=>{ if(document.body.classList.contains('lr-open')) _lrFitZoom(); });
+// 用 Canvas 直接畫出每一頁（不用 html2canvas：它畫表格文字的垂直位置會偏移）
+// 尺寸單位 mm，K＝每 mm 幾個像素；版面數值比照列印用 CSS（.lr-page／.lr-table）
+const _LR_PT=0.3528; // 1pt = 0.3528mm
+const _LR_FR="'M PLUS Rounded 1c','Noto Sans TC','PingFang TC',sans-serif";
+const _LR_FM="'M PLUS 1 Code','MPLUS1Code',ui-monospace,Menlo,monospace";
+async function _lrLoadFonts(){
+  try{
+    await Promise.all(['400','500'].flatMap(w=>[document.fonts.load(`${w} 16px 'M PLUS Rounded 1c'`,'生命回顧表陽曆'),document.fonts.load(`${w} 16px 'M PLUS 1 Code'`,'0123456789/+-')]));
+    await document.fonts.ready;
+  }catch(e){}
+}
+function _lrDrawPage(pr,meta,pi,total){
+  const portrait=meta.portrait,K=10;
+  const PW=portrait?190:259,PH=portrait?259:190;
+  const cv=document.createElement('canvas');cv.width=Math.round(PW*K);cv.height=Math.round(PH*K);
+  const g=cv.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);
+  g.scale(K,K);g.textBaseline='alphabetic';
+  const font=(pt,fam,w)=>{g.font=`${w||400} ${pt*_LR_PT}px ${fam}`;};
+  // 依序畫多段不同顏色／字型的文字，align: 'center'|'right'|'left'
+  const runs=(parts,x,y,align)=>{
+    let tw=0;parts.forEach(p=>{font(p.pt,p.fam,p.w);p.wd=g.measureText(p.t).width;tw+=p.wd;});
+    let cx=align==='center'?x-tw/2:(align==='right'?x-tw:x);
+    parts.forEach(p=>{font(p.pt,p.fam,p.w);g.fillStyle=p.c;g.fillText(p.t,cx,y);cx+=p.wd;});
+  };
+  const line=(x1,y1,x2,y2,w,c)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();};
+  // ── 頁首 ──
+  const infoLH=8*_LR_PT*1.5;
+  const nInfo=meta.infoLines.length+1;
+  const headH=Math.max(8,nInfo*infoLH)+2.5;
+  runs([{t:meta.title,pt:13,fam:_LR_FR,w:500,c:'#1a1a1a'},{t:'  '+meta.sub,pt:8,fam:_LR_FR,w:400,c:'#999'}],1,headH-2.5-1,'left');
+  meta.infoLines.forEach((parts,i)=>runs(parts,PW-1,headH-2.5-(nInfo-1-i)*infoLH-infoLH*0.3,'right'));
+  runs(meta.yearLine,PW-1,headH-2.5-infoLH*0.3,'right');
+  line(0,headH,PW,headH,0.4,'#1a1a1a');
+  // ── 欄寬 ──
+  const fixed=meta.cols;const evW=(PW-fixed.reduce((a,b)=>a+b,0))/3;
+  const widths=[...fixed,evW,evW,evW];
+  const xs=[0];widths.forEach(w=>xs.push(xs[xs.length-1]+w));
+  // ── 表頭 ──
+  const thY=headH,thH=7;
+  meta.heads.forEach((h,i)=>runs([{t:h,pt:7.5,fam:_LR_FR,w:500,c:'#666'}],(xs[i]+xs[i+1])/2,thY+thH/2+7.5*_LR_PT*0.35,'center'));
+  // ── 列 ──
+  const footH=6;
+  const top=thY+thH;
+  const rowH=(PH-top-footH)/meta.perPage;
+  pr.forEach((r,ri)=>{
+    const y=top+ri*rowH;
+    if(r.line==='main'||r.line==='sub'){g.fillStyle=r.line==='main'?'#fdf0c8':'#d6f5d6';g.fillRect(0,y,PW,rowH);}
+    const cy=y+rowH/2;
+    // 西元（＋當下）
+    if(r.now){
+      runs([{t:String(r.y),pt:9.5,fam:_LR_FM,w:500,c:'#1a1a1a'}],(xs[0]+xs[1])/2,cy-0.3,'center');
+      runs([{t:meta.nowText,pt:6.5,fam:_LR_FR,w:500,c:'#b8860b'}],(xs[0]+xs[1])/2,cy+2.6,'center');
+    }else runs([{t:String(r.y),pt:9.5,fam:_LR_FM,w:500,c:'#1a1a1a'}],(xs[0]+xs[1])/2,cy+9.5*_LR_PT*0.36,'center');
+    runs([{t:String(r.age),pt:8.5,fam:_LR_FM,w:400,c:'#999'}],(xs[1]+xs[2])/2,cy+8.5*_LR_PT*0.36,'center');
+    // 流年（可能多組，上下排）
+    [r.plus,r.minus].forEach((list,k)=>{
+      const pt=meta.flowPt,lh=pt*_LR_PT*1.35;
+      const x=(xs[2+k]+xs[3+k])/2;
+      const y0=cy-(list.length-1)*lh/2+pt*_LR_PT*0.36;
+      list.forEach((it,j)=>{
+        const parts=it.v.map((p,i)=>i===it.v.length-1?{t:p,pt,fam:_LR_FM,w:500,c:'#1a1a1a'}:{t:p+'/',pt,fam:_LR_FM,w:400,c:'#999'});
+        if(it.tag) parts.push({t:meta.tagText(it.tag),pt:6.5,fam:_LR_FR,w:400,c:'#999'});
+        runs(parts,x,y0+j*lh,'center');
+      });
+    });
+    runs([{t:String(r.phase),pt:9.5,fam:_LR_FM,w:500,c:'#1a1a1a'}],(xs[4]+xs[5])/2,cy+9.5*_LR_PT*0.36,'center');
+  });
+  // ── 格線 ──
+  line(0,top,PW,top,0.3,'#999');
+  for(let ri=1;ri<pr.length;ri++){
+    const y=top+ri*rowH;
+    if(pr[ri].phase===1) line(0,y,PW,y,0.6,'#1a1a1a'); else line(0,y,PW,y,0.2,'#bbb');
+  }
+  const bottom=top+pr.length*rowH;
+  line(0,bottom,PW,bottom,0.3,'#999');
+  for(let i=1;i<xs.length-1;i++){
+    const c=i>=5?'#bbb':'#ddd';
+    line(xs[i],thY,xs[i],bottom,0.2,c);
+  }
+  // ── 頁尾 ──
+  const fy=PH-1.5;
+  g.fillStyle='#fdf0c8';g.fillRect(1,fy-2.6,3,3);g.strokeStyle='#ccc';g.lineWidth=0.2;g.strokeRect(1,fy-2.6,3,3);
+  font(7,_LR_FR,400);g.fillStyle='#aaa';g.fillText(meta.mainText,5,fy);
+  const mw=g.measureText(meta.mainText).width;
+  g.fillStyle='#d6f5d6';g.fillRect(9+mw,fy-2.6,3,3);g.strokeRect(9+mw,fy-2.6,3,3);
+  g.fillStyle='#aaa';g.fillText(meta.subText,13+mw,fy);
+  runs([{t:`${pi+1} / ${total}`,pt:7,fam:_LR_FM,w:400,c:'#aaa'}],PW-1,fy,'right');
+  return cv;
+}
+// ── 生命回顧表：主畫面網頁 App（standalone）與 iOS App 不支援 window.print()，改產生 PDF 再用分享選單 ──
+// 紙張依時區自動判斷：美洲用 Letter，其他地區用 A4；表格內容固定 190×259mm（兩種紙都放得下），置中貼上
+let _lrPdfFile=null;
+function _lrNeedsPdf(){
+  try{
+    if(window.__isNative) return true;
+    if(window.navigator.standalone===true) return true;
+    if(window.matchMedia&&(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches)) return true;
+  }catch(e){}
+  return false;
+}
+function _lrPaper(){
+  let tz='';
+  try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
+  return tz.startsWith('America/')?'letter':'a4';
+}
+function _lrLoadJsPdf(){
+  if(window.jspdf&&window.jspdf.jsPDF) return Promise.resolve();
+  return new Promise((res,rej)=>{
+    const sc=document.createElement('script');
+    sc.src=window.__isNative?'lib/jspdf.umd.min.js':'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js';
+    sc.onload=()=>res();sc.onerror=()=>rej(new Error('jspdf load failed'));
+    document.head.appendChild(sc);
+  });
+}
+function _lrSetPrintBtn(key,busy){
+  const b=document.getElementById('lrPrintBtn');
+  b.textContent=t(key);b.disabled=!!busy;b.style.opacity=busy?'.6':'';
+}
+function lifeReviewPrint(){
+  if(!_lrNeedsPdf()){window.print();return;}
+  // 已產生好、等待使用者再點一次分享
+  if(_lrPdfFile){_lrSharePdf(_lrPdfFile);return;}
+  _lrMakePdf();
+}
+async function _lrMakePdf(){
+  _lrSetPrintBtn('lrMaking',true);
+  try{
+    await _lrLoadJsPdf();
+    if(!_lrLast) throw new Error('no data');
+    await _lrLoadFonts();
+    const portrait=_lrLast.meta.portrait;
+    const paper=_lrPaper();
+    const pdf=new window.jspdf.jsPDF({orientation:portrait?'portrait':'landscape',unit:'mm',format:paper});
+    const W=pdf.internal.pageSize.getWidth(),H=pdf.internal.pageSize.getHeight();
+    const cw=portrait?190:259,ch=portrait?259:190;
+    const pgs=_lrLast.pages;
+    for(let i=0;i<pgs.length;i++){
+      const cv=_lrDrawPage(pgs[i],_lrLast.meta,i,pgs.length);
+      if(i>0) pdf.addPage();
+      pdf.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',(W-cw)/2,(H-ch)/2,cw,ch);
+      await new Promise(r=>setTimeout(r,0)); // 讓畫面有機會更新「產生中」
+    }
+    const name=document.getElementById('lrName').value.trim().replace(/[^\p{L}\p{N} ._-]/gu,'').trim();
+    const fname=(lang==='en'?'Life Review':'生命回顧表')+(name?' '+name:'')+'.pdf';
+    const blob=pdf.output('blob');
+    _lrPdfFile=new File([blob],fname,{type:'application/pdf'});
+    if(typeof gtag==='function') gtag('event','life_review_pdf',{paper});
+    await _lrSharePdf(_lrPdfFile,true);
+  }catch(e){
+    _lrPdfFile=null;
+    _lrSetPrintBtn('lrPrint',false);
+    alert(t('lrPdfFail'));
+  }
+}
+async function _lrSharePdf(file,auto){
+  const canShare=navigator.canShare&&navigator.canShare({files:[file]});
+  if(canShare){
+    try{
+      await navigator.share({files:[file],title:file.name.replace(/\.pdf$/,'')});
+      _lrPdfFile=null;_lrSetPrintBtn('lrPrint',false);
+      return;
+    }catch(e){
+      if(e&&e.name==='AbortError'){_lrPdfFile=null;_lrSetPrintBtn('lrPrint',false);return;}
+      // 產生 PDF 花了幾秒，iOS 可能判定已不是使用者點擊觸發而拒絕分享：改成請使用者再點一次
+      if(auto){_lrSetPrintBtn('lrShare',false);return;}
+    }
+  }
+  // 不支援分享檔案：直接開啟 PDF
+  const url=URL.createObjectURL(file);
+  const a=document.createElement('a');a.href=url;a.download=file.name;a.target='_blank';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  _lrPdfFile=null;_lrSetPrintBtn('lrPrint',false);
+}
+
 </script>
 <style id="lrPageRule"></style>
 <div id="lrView" class="lr-view hidden">
@@ -3585,7 +3780,7 @@ window.addEventListener('resize',()=>{ if(document.body.classList.contains('lr-o
     </div>
     <div class="lr-actions">
       <div class="lr-seg" id="lrSeg"><button type="button" id="lrSegP" data-l="portrait" class="on" onclick="setLifeReviewLayout('portrait')">直式</button><button type="button" id="lrSegL" data-l="landscape" onclick="setLifeReviewLayout('landscape')">橫式</button></div>
-      <button type="button" class="lr-print" id="lrPrintBtn" onclick="window.print()">列印 ／ 存成 PDF</button>
+      <button type="button" class="lr-print" id="lrPrintBtn" onclick="lifeReviewPrint()">列印 ／ 存成 PDF</button>
     </div>
     <p class="lr-hint" id="lrHint">直式一頁 18 年、橫式一頁 9 年；也可以直接用瀏覽器的列印功能</p>
   </div>
