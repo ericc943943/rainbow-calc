@@ -442,11 +442,16 @@ body.lr-open .page > *:not(.header):not(.input-area):not(#errorMsg){display:none
 .rec-item-actions .rec-del-yes{background:#c0392b;color:#fff;border-color:#c0392b}
 .rec-item-actions .rec-lr-cf{font-size:12px;color:#c0392b}
 .rec-item-name{min-height:22px;display:flex;justify-content:center;align-items:baseline;gap:4px;min-width:0}
-.rec-item-name .rec-nm,.rec-item-name .rec-lrt{cursor:pointer;padding-bottom:1px;border-bottom:2px solid transparent;transition:color .15s,border-color .15s}
+.rec-item-name .rec-nm,.rec-item-name .rec-lrt{cursor:pointer;transition:color .15s;
+  /* 擴大點擊範圍（上下 6px、左右 4px）但不改版面 */
+  padding:6px 4px;margin:-6px -4px}
 .rec-item-name .rec-nm{color:#aaa;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rec-item-name .rec-nm.on{color:#1a1a1a}
-.rec-item-name .rec-lrt{color:#d4bf87;white-space:nowrap}
-.rec-item-name .rec-lrt.on{color:#b8860b;border-bottom-color:#b8860b}
+/* 選到的那個：粗體＋加深（切換過之後才標，預設不標） */
+.rec-item-name.touched .rec-nm.on{font-weight:700}
+/* 回顧表：常駐超連結樣式的細灰線（同「產生生命回顧表 ›」） */
+.rec-item-name .rec-lrt{color:#d4bf87;font-weight:400;white-space:nowrap;text-decoration:underline} /* 用字體本身的底線：顏色、粗細跟著字變 */
+.rec-item-name .rec-lrt.on{color:#b8860b;font-weight:700}
 .rec-item-name .rec-sep{color:#ccc}
 .rec-item-confirm{margin-top:6px;text-align:center;font-size:12px}
 .rec-empty{color:#bbb;font-size:13px;text-align:center;padding:16px 0}
@@ -2706,30 +2711,51 @@ function loadRecord(id){
   calculate();
 }
 
+// 刪除紀錄的確認：「載入／刪除」那一排原地換成一行確認（同回顧表的清除確認，不另開大框）
 function askDeleteRecord(id){
-  const el=document.getElementById('rec-confirm-'+id);
+  const el=document.getElementById('rec-actions-'+id);
   if(!el) return;
-  el.innerHTML=`<div style="background:#fdf1ef;border-radius:10px;padding:10px 12px;text-align:center">
-    <div style="color:#c0392b;font-size:12px;margin-bottom:8px">${t('recDeleteConfirm')}</div>
-    <div style="display:flex;gap:8px;justify-content:center">
-      <button onclick="deleteRecord(${id})" style="background:#c0392b;color:#fff;border:none;border-radius:14px;padding:4px 14px;font-size:12px;font-family:inherit;cursor:pointer">${t('recDeleteYes')}</button>
-      <button onclick="this.closest('.rec-item-confirm').innerHTML=''" style="background:#fff;color:#666;border:1px solid #ddd;border-radius:14px;padding:4px 14px;font-size:12px;font-family:inherit;cursor:pointer">${t('recDeleteNo')}</button>
-    </div>
-  </div>`;
+  recResetOthers(id);
+  el.dataset.cf='1';
+  el.innerHTML=`<span class="rec-lr-cf">${t('recDeleteConfirm')}</span><button class="rec-del-yes" onclick="deleteRecord(${id})">${t('recDeleteYes')}</button><button onclick="recCancelConfirm(${id})">${t('recDeleteNo')}</button>`;
+}
+function recCancelConfirm(id){
+  const el=document.getElementById('rec-actions-'+id);
+  if(el){el.innerHTML=recActionsHtml(id);delete el.dataset.cf;}
 }
 // 紀錄面板：有填寫內容的紀錄，標題顯示「名字·回顧表」，兩者各自可點；點哪個就高亮哪個，下方換成它的選單
 //   名字 → 載入／刪除（整筆紀錄）　回顧表 → 開啟／清除（只清填寫內容，紀錄保留）
 function recActionsHtml(id){
   return`<button onclick="loadRecord(${id})">${t('recLoadBtn')}</button><button class="rec-del" onclick="askDeleteRecord(${id})">${t('recDeleteBtn')}</button>`;
 }
+// 同一時間只讓一張卡片處於操作狀態：其他卡片回到初始（沒有底線、載入／刪除、收起刪除確認）
+function recResetOthers(id){
+  document.querySelectorAll('.rec-item').forEach(card=>{
+    const oid=+card.id.replace('rec-item-','');
+    if(oid===id) return;
+    const cf=document.getElementById('rec-confirm-'+oid);if(cf&&cf.innerHTML) cf.innerHTML='';
+    const oa0=document.getElementById('rec-actions-'+oid);
+    if(oa0&&oa0.dataset.cf){oa0.innerHTML=recActionsHtml(oid);delete oa0.dataset.cf;}
+    const o=document.getElementById('rec-name-'+oid);
+    if(o&&o.classList.contains('touched')){
+      o.classList.remove('touched');
+      const on=o.querySelector('.rec-nm'),ol=o.querySelector('.rec-lrt');
+      if(on) on.classList.add('on');if(ol) ol.classList.remove('on');
+      const oa=document.getElementById('rec-actions-'+oid);if(oa) oa.innerHTML=recActionsHtml(oid);
+    }
+  });
+}
 function recTab(id,tab){
   const el=document.getElementById('rec-actions-'+id),nm=document.getElementById('rec-name-'+id);
   if(!el||!nm) return;
   const a=nm.querySelector('.rec-nm'),b=nm.querySelector('.rec-lrt');
   if(tab==='lr'&&b&&b.classList.contains('on')&&!document.querySelector('#rec-actions-'+id+' .rec-lr-cf')) tab='rec'; // 再點一次回顧表 → 切回名字
+  recResetOthers(id);
+  nm.classList.add('touched'); // 切換過之後，選到的那個才畫底線（名字也是）
   if(a) a.classList.toggle('on',tab==='rec');
   if(b) b.classList.toggle('on',tab==='lr');
   const cf=document.getElementById('rec-confirm-'+id);if(cf) cf.innerHTML='';
+  delete el.dataset.cf;
   el.innerHTML=tab==='lr'
     ?`<button class="rec-lr-open" onclick="openRecLifeReview(${id})">${t('recLrOpen')}</button><button class="rec-del" onclick="askClearRecNotes(${id})">${t('lrClearYes')}</button>`
     :recActionsHtml(id);
@@ -2741,6 +2767,7 @@ function openRecLifeReview(id){
 function askClearRecNotes(id){
   const el=document.getElementById('rec-actions-'+id);
   if(!el) return;
+  el.dataset.cf='1';
   el.innerHTML=`<span class="rec-lr-cf">${t('recLrClearConfirm')}</span><button class="rec-del-yes" onclick="clearRecNotes(${id})">${t('lrClearYes')}</button><button onclick="recTab(${id},'lr')">${t('recDeleteNo')}</button>`;
 }
 function clearRecNotes(id){
