@@ -355,7 +355,8 @@ body.lr-open .page > *:not(.header):not(.input-area):not(#errorMsg){display:none
   body.lr-open .lr-view{background:#fff;padding:0;min-height:0}
   body.lr-open .lr-controls,body.lr-open .page,body.lr-open #lrPreview,.lr-ed,.lr-ed-mask{display:none!important}
   body.lr-open .lr-pages{padding:0;gap:0;display:block}
-  body.lr-open .lr-page{box-shadow:none;zoom:1;break-after:page;page-break-after:always;margin:0}
+  /* 列印縮到 95%：Letter 直式可印高度 259.4mm、頁面 259mm 只差 0.4mm（Eric 實測破頁）；A4 橫式可印 190mm、頁面 190mm 完全沒有餘地。Safari 頁首頁尾或印表機邊界多吃一點就把頁尾擠到下一頁，所以直式橫式都縮 */
+  body.lr-open .lr-page{box-shadow:none;zoom:.95;break-after:page;page-break-after:always;break-inside:avoid;margin:0 auto}
   body.lr-open .lr-page:last-child{break-after:auto;page-break-after:auto}
   body.lr-open .lr-table tr.main td,body.lr-open .lr-table tr.sub td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
