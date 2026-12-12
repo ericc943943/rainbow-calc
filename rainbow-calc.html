@@ -251,11 +251,13 @@ body.lr-open .page > *:not(.header):not(.input-area):not(#errorMsg){display:none
 /* 直式／橫式切換與列印按鈕並列 */
 .lr-actions{display:flex;gap:8px;margin:4px 0 0;align-items:stretch}
 .lr-seg{display:flex;flex:1;min-width:0;border:1px solid #ddd;border-radius:8px;overflow:hidden}
-.lr-seg button{flex:1;border:none;background:#fff;padding:9px 4px;font-size:13px;color:#999;font-family:'M PLUS Rounded 1c',sans-serif;cursor:pointer}
+.lr-seg button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;height:36px;border:none;background:#fff;padding:0 4px;font-size:13px;line-height:1.15;color:#999;font-family:'M PLUS Rounded 1c',sans-serif;cursor:pointer}
+.lr-seg-s{font-size:9px;line-height:1.2;font-weight:400;white-space:nowrap}
 .lr-seg button+button{border-left:1px solid #ddd}
 .lr-seg button.on{background:#fdf0c8;color:#b8860b;font-weight:500}
 .lr-print{flex:1.3;min-width:0;height:38px;white-space:nowrap;border:1px solid #1a1a1a;border-radius:8px;background:#1a1a1a;color:#fff;font-size:13px;letter-spacing:.05em;padding:0 8px;font-family:'M PLUS Rounded 1c',sans-serif;cursor:pointer}
 .lr-hint{font-size:11px;color:#aaa;text-align:center;margin-top:8px}
+.lr-hint[hidden]{display:none}
 /* 生命回顧表：填寫內容 */
 .lr-clear[hidden],.lr-ed-once[hidden],.lr-draft[hidden],.lr-tap[hidden],.lr-clear-cf[hidden]{display:none}
 .lr-draft{font-size:11px;color:#b8860b;text-align:center;margin-top:6px}
@@ -935,7 +937,7 @@ const T={
     pairShot:'合盤',
     bd3Divider:'— 第三組生日 —',
     lrOpen:'產生生命回顧表 ›', lrBack:'關閉', lrTitle:'生命回顧表', lrSub:'彩虹數字學', lrName:'名字', lrYear:'回顧年度',
-    lrPortrait:'直式', lrLandscape:'橫式', lrPrint:'列印 ／ 另存 PDF', lrHint:'直式一頁 18 年、橫式一頁 9 年；也可用瀏覽器列印', lrHintApp:'直式一頁 18 年、橫式一頁 9 年',
+    lrPortrait:'直式', lrLandscape:'橫式', lrPortraitSub:'一頁 18 年', lrLandscapeSub:'一頁 9 年', lrPrint:'列印 ／ 另存 PDF', lrHint:'也可用瀏覽器列印',
     lrTapTip:'點表格任一列可以輸入內容，也可以列印空白表格自行填寫。', lrEdPrev:'‹ 上一年', lrEdNext:'下一年 ›', lrEdDone:'完成', lrEdClose:'關閉',
     lrEdDraft:'會自動暫存在這台裝置 · 存成紀錄可長期保存', lrEdRec:'會自動儲存到紀錄', lrEdOkDraft:'✓ 已暫存', lrEdOkRec:'✓ 已儲存',
     lrEdOnce:'填寫內容只會存在這台裝置，換手機或瀏覽器就看不到了。', lrEdOnceOk:'知道了',
@@ -1001,7 +1003,7 @@ const T={
     pairShot:'Synastry',
     bd3Divider:'— Third Birthday —',
     lrOpen:'Generate Life Review ›', lrBack:'Close', lrTitle:'Life Review', lrSub:'Rainbow Numerology', lrName:'Name', lrYear:'Review Year',
-    lrPortrait:'Portrait', lrLandscape:'Landscape', lrPrint:'Print / PDF', lrHint:'Portrait: 18 yrs/page · Landscape: 9 yrs/page · or use browser print', lrHintApp:'Portrait: 18 yrs per page · Landscape: 9 yrs per page',
+    lrPortrait:'Portrait', lrLandscape:'Landscape', lrPortraitSub:'18 yrs/page', lrLandscapeSub:'9 yrs/page', lrPrint:'Print / Save PDF', lrHint:'You can also use browser print',
     lrTapTip:'Tap a row to add notes, or print it blank to fill in by hand.', lrEdPrev:'‹ Prev year', lrEdNext:'Next year ›', lrEdDone:'Done', lrEdClose:'Close',
     lrEdDraft:'Auto-saved on this device · Save to Records to keep it', lrEdRec:'Auto-saved to Records', lrEdOkDraft:'✓ Saved', lrEdOkRec:'✓ Saved',
     lrEdOnce:"Notes are stored only on this device — they won't show on another phone or browser.", lrEdOnceOk:'Got it',
@@ -3685,7 +3687,9 @@ function setLifeReviewLayout(l){
 function applyLifeReviewLang(){
   const set=(id,key)=>{const el=document.getElementById(id);if(el) el.textContent=t(key);};
   document.getElementById('lrBackBtn').setAttribute('aria-label',t('lrBack'));set('lrHeadTitle','lrTitle');set('lrNameLabel','lrName');set('lrYearLabel','lrYear');
-  set('lrSegP','lrPortrait');set('lrSegL','lrLandscape');set('lrPrintBtn','lrPrint');set('lrHint',_lrNeedsPdf()?'lrHintApp':'lrHint'); // 主畫面 App／App 版沒有瀏覽器列印，不提
+  set('lrSegPT','lrPortrait');set('lrSegPS','lrPortraitSub');set('lrSegLT','lrLandscape');set('lrSegLS','lrLandscapeSub');set('lrPrintBtn','lrPrint');
+  set('lrHint','lrHint');document.getElementById('lrHint').hidden=_lrNeedsPdf(); // 主畫面 App／App 版沒有瀏覽器列印，整行不顯示
+  document.getElementById('lrPrintBtn').style.flex=lang==='en'?'1':''; // 英文按鈕字短、Landscape 字長，320px 窄機要多讓一點寬度給直式／橫式
   set('lrTapTip','lrTapTip');set('lrDraftTxt','lrDraftTip');set('lrDraftSave','lrDraftSave');set('lrClearBtn','lrClear');
   set('lrEdLW','lrEv1');set('lrEdLL','lrEv2');set('lrEdLS','lrEv3');set('lrEdPrev','lrEdPrev');set('lrEdNext','lrEdNext');set('lrEdDone','lrEdDone');
   set('lrEdOnceTxt','lrEdOnce');set('lrEdOnceOk','lrEdOnceOk');document.getElementById('lrEdX').setAttribute('aria-label',t('lrEdClose'));
@@ -4167,10 +4171,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&_lrEdY!==null) lrEd
       <div class="lr-f lr-f-year"><label id="lrYearLabel" for="lrYear">回顧年度</label><input id="lrYear" class="lr-num" maxlength="4" inputmode="numeric" autocomplete="off" oninput="renderLifeReview()"></div>
     </div>
     <div class="lr-actions">
-      <div class="lr-seg" id="lrSeg"><button type="button" id="lrSegP" data-l="portrait" class="on" onclick="setLifeReviewLayout('portrait')">直式</button><button type="button" id="lrSegL" data-l="landscape" onclick="setLifeReviewLayout('landscape')">橫式</button></div>
+      <div class="lr-seg" id="lrSeg"><button type="button" id="lrSegP" data-l="portrait" class="on" onclick="setLifeReviewLayout('portrait')"><span id="lrSegPT">直式</span><span class="lr-seg-s" id="lrSegPS">一頁 18 年</span></button><button type="button" id="lrSegL" data-l="landscape" onclick="setLifeReviewLayout('landscape')"><span id="lrSegLT">橫式</span><span class="lr-seg-s" id="lrSegLS">一頁 9 年</span></button></div>
       <button type="button" class="lr-print" id="lrPrintBtn" onclick="lifeReviewPrint()">列印 ／ 另存 PDF</button>
     </div>
-    <p class="lr-hint" id="lrHint">直式一頁 18 年、橫式一頁 9 年；也可用瀏覽器列印</p>
+    <p class="lr-hint" id="lrHint">也可用瀏覽器列印</p>
     <p class="lr-draft" id="lrDraftTip" hidden><span id="lrDraftTxt">有尚未儲存成紀錄的填寫內容</span> · <a id="lrDraftSave" onclick="openRecordsPanel()">儲存紀錄</a></p>
     <button type="button" class="lr-clear" id="lrClearBtn" hidden onclick="lrClearAsk()">清除填寫內容</button>
     <div class="lr-clear-cf" id="lrClearCf" hidden><span id="lrClearCfTxt"></span><div class="lr-clear-cf-btns"><button type="button" class="yes" id="lrClearYes" onclick="lrClearNotes()"></button><button type="button" id="lrClearNo" onclick="lrClearCancel()"></button></div></div>
